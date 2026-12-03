@@ -10,6 +10,8 @@
   --color-accent: #2457d6;
   --color-track: #e3e6eb;
   --color-success: #1e7f4f;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-success-soft: color-mix(in srgb, var(--color-success) 14%, transparent);
   --radius-card: 12px;
 }
 
@@ -22,6 +24,8 @@
   --color-accent: #7aa2ff;
   --color-track: #2c313a;
   --color-success: #4cc38a;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --color-success-soft: color-mix(in srgb, var(--color-success) 18%, transparent);
 }
 
 /* Expose tokens to Tailwind utility classes (bg-bg, text-muted, etc.) */
@@ -33,7 +37,9 @@
   --color-accent: var(--color-accent);
   --color-track: var(--color-track);
   --color-success: var(--color-success);
-  --radius-card: var(--radius-card);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-success-soft: var(--color-success-soft);
+  --radius-card: 12px;
 }
 
 body {
@@ -47,4 +53,24 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nav-active {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.progress-fill {
+  transition: width 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
 }

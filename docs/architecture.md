@@ -34,16 +34,15 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 ## Frontend
 
 - **Tooling:** Vite, React, TypeScript, Tailwind CSS v4, Vitest, React Testing Library
-- **Current state:** Scaffold only — placeholder page, design tokens wired in `src/index.css`, Vitest configured
-- **Responsibility (planned):** Present the learner progress card, learner switching, and UI states (loading, empty, error)
-- **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`; `.dark` class prepared (theme toggle UI not built yet)
-- **Data (planned):** Fetch from the backend API; do not calculate progress in the browser
+- **Current state:** Learner progress admin view. Fetches `/api/learners` and `/api/learners/{id}/progress` through the Vite dev proxy. Theme toggle sets the `dark` class so the PDF tokens switch.
+- **Responsibility:** Present the learner progress card, learner switching, chart, and loading / empty / error states
+- **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`. The theme toggle adds or removes `dark` on the document element.
+- **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
-  - `src/main.tsx` — app entry (exists)
-  - `src/App.tsx` — placeholder shell (exists; progress card not built)
-  - `src/components/` — planned for progress card UI
-  - `src/api/` — planned typed API client helpers
-  - `src/types/` — planned shared TypeScript types for API responses
+  - `src/main.tsx` — app entry
+  - `src/App.tsx` — page shell and data loading
+  - `src/api.ts` / `src/types.ts` — API client and response types
+  - `src/components/` — sidebar, summary, chart, module list, theme toggle, learner select
 
 ## Backend
 
@@ -69,7 +68,7 @@ Implemented now:
 
 - `GET /health` — returns `{"status": "ok"}`
 - `GET /api/learners` — `[{ "id", "name" }, ...]` sorted by name
-- `GET /api/learners/{learner_id}/progress` — learner, program, lesson/module progress, weekly activity, last activity; `404` if learner missing
+- `GET /api/learners/{learner_id}/progress` — learner, program, lesson/module totals, per-module progress, weekly activity, last activity; `404` if learner missing
 
 **Multi-enrollment rule:** progress uses the learner’s earliest enrollment by `enrolled_at` (then `id`). Progress percent, module completion, weekly buckets, and last activity are computed only for that enrollment’s program.
 

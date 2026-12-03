@@ -29,25 +29,25 @@ Practical milestone plan for the Skillio Learner Progress Card take-home. Checkb
 
 ## Milestone 4: Frontend learner progress card
 
-- [ ] Fetch learners and selected learner progress from the API
-- [ ] Render learner name and program
-- [ ] Render overall progress bar with percentage
-- [ ] Render modules completed out of total
-- [ ] Render last activity date
-- [ ] Support switching between learners
-- [ ] Handle loading, empty (not started), and error states
+- [x] Fetch learners and selected learner progress from the API
+- [x] Render learner name and program
+- [x] Render overall progress bar with percentage
+- [x] Render modules completed out of total
+- [x] Render last activity date
+- [x] Support switching between learners
+- [x] Handle loading, empty (not started), and error states
 
 ## Milestone 5: Chart, theme, and responsive states
 
-- [ ] Add lessons-completed-per-week chart
-- [ ] Complete theme switching UI on top of wired design tokens
-- [ ] Ensure responsive layout on narrow and wide screens
-- [ ] Add subtle progress bar transition
-- [ ] Keep visual design calm and restrained
+- [x] Add lessons-completed-per-week chart
+- [x] Complete theme switching UI on top of wired design tokens
+- [x] Ensure responsive layout on narrow and wide screens
+- [x] Add subtle progress bar transition
+- [x] Keep visual design calm and restrained
 
 ## Milestone 6: Testing, accessibility, and final review
 
-- [ ] Add at least one frontend component test for the progress card (Vitest + React Testing Library)
+- [x] Add at least one frontend component test for the progress card (Vitest + React Testing Library)
 - [ ] Verify keyboard accessibility
 - [ ] Verify WCAG AA text contrast against design tokens
 - [ ] Run frontend and backend tests

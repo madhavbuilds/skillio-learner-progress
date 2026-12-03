@@ -17,8 +17,8 @@ Progress is always calculated on the **backend**. The frontend only displays API
 | Backend progress calculations | Done |
 | Backend tests (Pytest) | Done |
 | Frontend scaffold + design tokens | Done |
-| Progress card UI | Not yet |
-| Chart / theme toggle / PR write-up | Not yet |
+| Progress card UI, chart, theme toggle | Done |
+| Pull request write-up and screenshots | Not yet |
 
 ---
 
@@ -45,6 +45,8 @@ npm run dev
 ```
 
 App: http://127.0.0.1:5173  
+
+The Vite dev server proxies `/api` to the backend, so start the API before the UI.
 
 > Seed the database before calling the API. The SQLite file is created at `backend/data/skillio.db` and is **not** committed to Git (by design).
 
@@ -183,6 +185,10 @@ Frontend colours use the assessment tokens as CSS variables in `frontend/src/ind
 | [Testing](docs/testing.md) | Test approach and verification |
 
 ---
+
+## Still to submit
+
+- Pull request description and light/dark screenshots
 
 ## Pip fallback (optional)
 

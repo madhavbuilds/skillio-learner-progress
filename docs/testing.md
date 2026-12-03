@@ -30,7 +30,7 @@ cd backend && uv run pytest
 ## Frontend tests
 
 - Scaffold smoke test exists (`src/App.test.tsx`)
-- Progress card component tests — not written yet
+- Progress card tests in `src/App.test.tsx`: render, learner switch, empty state, loading, API error, theme toggle, module filter
 
 ## Backend tests
 
@@ -103,9 +103,21 @@ cd backend && uv run pytest
 | `GET /api/learners/1/progress` | Zero-progress payload for Alex Rivera |
 | `GET /api/learners/99999/progress` | HTTP 404 |
 
+### Frontend milestone verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 6 passed (`src/App.test.tsx`) |
+| `npm run build` | Succeeded |
+| Learner switch | Riley Chen loaded 100% progress from the API |
+| Zero progress | Alex Rivera showed 0%, “Not started”, and an empty chart |
+| API error | Stopping the API and switching learners showed the progress error |
+| Themes | Light tokens on load; dark toggle set the PDF dark token values |
+| Layout | Wide layout places chart and modules side by side; narrow layout stacks the nav and content |
+
 ### Not covered yet
 
-- Progress card component behaviour
-- Accessibility and visual regression beyond scaffold smoke checks
+- Formal automated contrast audit beyond using the PDF tokens
+- Submission screenshots in the pull request description
 
 Note: Pytest currently emits a Starlette deprecation warning about `httpx` / `TestClient`. It does not fail the suite; revisit if a recommended replacement becomes clear before submission.

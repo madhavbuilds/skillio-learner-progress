@@ -121,6 +121,12 @@ def test_progress_for_valid_learner(client: TestClient, session: Session) -> Non
     assert payload["modules_total"] == 2
     assert payload["last_activity_at"] is not None
     assert len(payload["weekly_activity"]) == 1
+    assert payload["modules"][0]["title"] == "Module One"
+    assert payload["modules"][0]["lessons_completed"] == 1
+    assert payload["modules"][0]["lessons_total"] == 2
+    assert payload["modules"][0]["progress_percent"] == 50
+    assert payload["modules"][0]["completed"] is False
+    assert payload["modules"][1]["completed"] is False
 
 
 def test_unknown_learner_returns_404(client: TestClient) -> None:

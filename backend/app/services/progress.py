@@ -10,6 +10,7 @@ from app.models import Enrollment, Learner, LessonCompletion, Module, Program
 from app.schemas import (
     LearnerProgress,
     LearnerSummary,
+    ModuleProgress,
     ProgramSummary,
     WeeklyActivity,
 )
@@ -34,16 +35,35 @@ def _progress_percent(completed: int, total: int) -> int:
     return round(100 * completed / total)
 
 
-def _count_completed_modules(
+def _module_rows(
     modules: list[Module],
     completed_lesson_ids: set[int],
-) -> int:
-    completed_modules = 0
+) -> list[ModuleProgress]:
+    rows: list[ModuleProgress] = []
     for module in modules:
         lesson_ids = [lesson.id for lesson in module.lessons]
-        if all(lesson_id in completed_lesson_ids for lesson_id in lesson_ids):
-            completed_modules += 1
-    return completed_modules
+        lessons_total = len(lesson_ids)
+        lessons_completed = sum(
+            1 for lesson_id in lesson_ids if lesson_id in completed_lesson_ids
+        )
+        # An empty module has no remaining lessons, so it counts as complete.
+        completed = lessons_completed == lessons_total
+        if completed and lessons_total == 0:
+            progress_percent = 100
+        else:
+            progress_percent = _progress_percent(lessons_completed, lessons_total)
+        rows.append(
+            ModuleProgress(
+                id=module.id,
+                title=module.title,
+                position=module.position,
+                lessons_completed=lessons_completed,
+                lessons_total=lessons_total,
+                progress_percent=progress_percent,
+                completed=completed,
+            )
+        )
+    return rows
 
 
 def _weekly_activity(completions: list[LessonCompletion]) -> list[WeeklyActivity]:
@@ -91,6 +111,7 @@ def get_learner_progress(session: Session, learner_id: int) -> LearnerProgress:
     completions = list(enrollment.completions)
     completed_lesson_ids = {completion.lesson_id for completion in completions}
     lessons_completed = len(completed_lesson_ids)
+    module_rows = _module_rows(modules, completed_lesson_ids)
 
     return LearnerProgress(
         learner=LearnerSummary.model_validate(learner),
@@ -98,12 +119,13 @@ def get_learner_progress(session: Session, learner_id: int) -> LearnerProgress:
         lessons_completed=lessons_completed,
         lessons_total=lessons_total,
         progress_percent=_progress_percent(lessons_completed, lessons_total),
-        modules_completed=_count_completed_modules(modules, completed_lesson_ids),
-        modules_total=len(modules),
+        modules_completed=sum(1 for row in module_rows if row.completed),
+        modules_total=len(module_rows),
         last_activity_at=(
             max(completion.completed_at for completion in completions)
             if completions
             else None
         ),
         weekly_activity=_weekly_activity(completions),
+        modules=module_rows,
     )

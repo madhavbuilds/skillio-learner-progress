@@ -1,12 +1,168 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import type { LearnerProgress, LearnerSummary } from './types'
 
-describe('App scaffold', () => {
-  it('renders the project heading', () => {
+const learners: LearnerSummary[] = [
+  { id: 1, name: 'Alex Rivera' },
+  { id: 2, name: 'Riley Chen' },
+]
+
+function progressFor(name: string, lessonsCompleted: number): LearnerProgress {
+  const lessonsTotal = 10
+  return {
+    learner: { id: name === 'Alex Rivera' ? 1 : 2, name },
+    program: { id: 1, name: 'Full-Stack Web Development' },
+    lessons_completed: lessonsCompleted,
+    lessons_total: lessonsTotal,
+    progress_percent: lessonsCompleted === 0 ? 0 : 100,
+    modules_completed: lessonsCompleted === 0 ? 0 : 1,
+    modules_total: 2,
+    last_activity_at: lessonsCompleted === 0 ? null : '2025-08-22T09:00:00',
+    weekly_activity:
+      lessonsCompleted === 0
+        ? []
+        : [{ week_start: '2025-08-18', lessons_completed: lessonsCompleted }],
+    modules: [
+      {
+        id: 1,
+        title: 'Frontend Basics',
+        position: 1,
+        lessons_completed: lessonsCompleted === 0 ? 0 : 4,
+        lessons_total: 4,
+        progress_percent: lessonsCompleted === 0 ? 0 : 100,
+        completed: lessonsCompleted !== 0,
+      },
+      {
+        id: 2,
+        title: 'JavaScript Essentials',
+        position: 2,
+        lessons_completed: 0,
+        lessons_total: 3,
+        progress_percent: 0,
+        completed: false,
+      },
+    ],
+  }
+}
+
+function mockFetch(failProgress = false) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/api/learners')) {
+        return Promise.resolve(jsonResponse(learners))
+      }
+      if (url.endsWith('/progress')) {
+        if (failProgress) {
+          return Promise.resolve(jsonResponse({ detail: 'nope' }, 500))
+        }
+        const id = url.includes('/2/') ? 2 : 1
+        const learner = learners.find((item) => item.id === id) ?? learners[0]
+        const completed = learner.name === 'Riley Chen' ? 10 : 0
+        return Promise.resolve(jsonResponse(progressFor(learner.name, completed)))
+      }
+      return Promise.reject(new Error(`Unexpected ${url}`))
+    }),
+  )
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: () => Promise.resolve(body),
+  }
+}
+
+describe('Learner progress card', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    document.documentElement.classList.remove('dark')
+  })
+
+  it('shows a loading message before learners arrive', async () => {
+    let resolveLearners: (value: unknown) => void = () => {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.endsWith('/api/learners')) {
+          return new Promise((resolve) => {
+            resolveLearners = resolve
+          })
+        }
+        return Promise.resolve(jsonResponse(progressFor('Alex Rivera', 0)))
+      }),
+    )
     render(<App />)
+    expect(screen.getByRole('status')).toHaveTextContent(/loading learners/i)
+    resolveLearners(jsonResponse(learners))
+    expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
+  })
+
+  it('shows learner, program, and backend progress', async () => {
+    mockFetch()
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
+    expect(screen.getByText('Full-Stack Web Development')).toBeInTheDocument()
+    expect(screen.getAllByText('0%').length).toBeGreaterThan(0)
+    expect(screen.getByText(/has not started yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/not completed any lessons yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/Frontend Basics/)).toBeInTheDocument()
+  })
+
+  it('switches learners from the selector', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    const select = await screen.findByRole('combobox', { name: /select learner/i })
+    await user.selectOptions(select, '2')
+
+    expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
+    expect(screen.getAllByText('100%').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Aug 18').length).toBeGreaterThan(0)
+  })
+
+  it('shows an error when progress cannot be loaded', async () => {
+    mockFetch(true)
+    render(<App />)
+
     expect(
-      screen.getByRole('heading', { name: /skillio learner progress/i }),
+      await screen.findByText(/could not load this learner’s progress/i),
     ).toBeInTheDocument()
+  })
+
+  it('toggles the dark theme from the keyboard-accessible control', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    const dark = screen.getByRole('button', { name: 'Dark theme' })
+    await user.click(dark)
+
+    expect(document.documentElement).toHaveClass('dark')
+    expect(dark).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('module filter', () => {
+  it('filters to completed modules', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    await user.click(screen.getByRole('tab', { name: 'Completed' }))
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Frontend Basics/)).not.toBeInTheDocument()
+    })
+    expect(screen.getByText(/no modules in this view/i)).toBeInTheDocument()
   })
 })

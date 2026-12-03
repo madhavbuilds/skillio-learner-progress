@@ -24,6 +24,16 @@ class WeeklyActivity(BaseModel):
     lessons_completed: int
 
 
+class ModuleProgress(BaseModel):
+    id: int
+    title: str
+    position: int
+    lessons_completed: int
+    lessons_total: int
+    progress_percent: int
+    completed: bool
+
+
 class LearnerProgress(BaseModel):
     learner: LearnerSummary
     program: ProgramSummary
@@ -34,3 +44,4 @@ class LearnerProgress(BaseModel):
     modules_total: int
     last_activity_at: datetime | None
     weekly_activity: list[WeeklyActivity]
+    modules: list[ModuleProgress]
