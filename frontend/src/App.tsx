@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { fetchLearnerProgress, fetchLearners } from './api'
-import { LearnerSelect } from './components/LearnerSelect'
+import { LearnerSearch } from './components/LearnerSearch'
+import { LoadingSkeleton } from './components/LoadingSkeleton'
 import { ModuleList } from './components/ModuleList'
 import { ProgressSummary } from './components/ProgressSummary'
-import { Sidebar } from './components/Sidebar'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeeklyChart } from './components/WeeklyChart'
 import type { LearnerProgress, LearnerSummary } from './types'
@@ -74,41 +74,41 @@ export default function App() {
     }
   }, [selectedId])
 
+  const showSkeleton =
+    (loadingList || loadingProgress) && !listError && !progressError
+
   return (
-    <div className="min-h-screen bg-bg text-text md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="min-h-screen bg-bg text-text">
       <a
         href="#learner-progress"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-card focus:bg-surface focus:px-3 focus:py-2"
       >
         Skip to learner progress
       </a>
-      <Sidebar />
-      <div className="min-w-0 px-4 py-5 md:px-8 md:py-8">
+
+      <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-medium tracking-wide text-accent uppercase">
-              Admin dashboard
+            <p className="text-xs font-medium tracking-[0.14em] text-muted uppercase">
+              Skillio
             </p>
-            <h1 className="mt-1 font-serif text-3xl tracking-tight md:text-4xl">
-              Learner Progress
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+              Learner progress
             </h1>
-            <p className="mt-1 text-sm text-muted">
-              Track learner progress across Skillio programs.
-            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <LearnerSelect
-              learners={learners}
-              selectedId={selectedId}
-              disabled={loadingList || listError !== null}
-              onChange={setSelectedId}
-            />
-            <ThemeToggle theme={theme} onChange={setTheme} />
-          </div>
+          <ThemeToggle theme={theme} onChange={setTheme} />
         </header>
 
-        <main id="learner-progress" className="mt-6 space-y-4">
-          {loadingList ? <StatusMessage>Loading learners…</StatusMessage> : null}
+        <div className="mt-8">
+          <LearnerSearch
+            learners={learners}
+            selectedId={selectedId}
+            disabled={loadingList || listError !== null}
+            onChange={setSelectedId}
+          />
+        </div>
+
+        <main id="learner-progress" className="mt-8">
           {listError ? (
             <StatusMessage>
               {listError} Check that the API is running, then refresh the page.
@@ -117,18 +117,20 @@ export default function App() {
           {!loadingList && !listError && learners.length === 0 ? (
             <StatusMessage>No learners are available yet.</StatusMessage>
           ) : null}
-          {loadingProgress && !listError ? (
-            <StatusMessage>Loading progress…</StatusMessage>
-          ) : null}
           {progressError ? <StatusMessage>{progressError}</StatusMessage> : null}
-          {progress && !progressError ? (
-            <>
+          {showSkeleton ? (
+            <LoadingSkeleton
+              label={loadingList ? 'Loading learners…' : 'Loading progress…'}
+            />
+          ) : null}
+          {progress && !progressError && !loadingProgress ? (
+            <article className="rounded-card bg-surface px-5 py-6 md:px-8 md:py-8">
               <ProgressSummary progress={progress} />
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className="mt-10 grid gap-10 border-t border-track pt-8 xl:grid-cols-2 xl:gap-12">
                 <WeeklyChart weeks={progress.weekly_activity} />
                 <ModuleList modules={progress.modules} />
               </div>
-            </>
+            </article>
           ) : null}
         </main>
       </div>
@@ -138,7 +140,7 @@ export default function App() {
 
 function StatusMessage({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="rounded-card border border-track bg-surface px-4 py-3 text-sm text-muted">
+    <p role="status" className="border-l-2 border-accent pl-4 text-sm text-muted">
       {children}
     </p>
   )

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -83,7 +83,7 @@ describe('Learner progress card', () => {
     document.documentElement.classList.remove('dark')
   })
 
-  it('shows a loading message before learners arrive', async () => {
+  it('shows a loading skeleton before learners arrive', async () => {
     let resolveLearners: (value: unknown) => void = () => {}
     vi.stubGlobal(
       'fetch',
@@ -98,7 +98,7 @@ describe('Learner progress card', () => {
       }),
     )
     render(<App />)
-    expect(screen.getByRole('status')).toHaveTextContent(/loading learners/i)
+    expect(screen.getByRole('status', { name: /loading learners/i })).toBeInTheDocument()
     resolveLearners(jsonResponse(learners))
     expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
   })
@@ -115,13 +115,16 @@ describe('Learner progress card', () => {
     expect(screen.getByText(/Frontend Basics/)).toBeInTheDocument()
   })
 
-  it('switches learners from the selector', async () => {
+  it('searches and switches learners', async () => {
     mockFetch()
     const user = userEvent.setup()
     render(<App />)
 
-    const select = await screen.findByRole('combobox', { name: /select learner/i })
-    await user.selectOptions(select, '2')
+    const search = await screen.findByRole('combobox', { name: /search learners/i })
+    await user.clear(search)
+    await user.type(search, 'Riley')
+    const listbox = await screen.findByRole('listbox', { name: /learners/i })
+    await user.click(within(listbox).getByRole('option', { name: /Riley Chen/i }))
 
     expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
     expect(screen.getAllByText('100%').length).toBeGreaterThan(0)
@@ -143,7 +146,7 @@ describe('Learner progress card', () => {
     render(<App />)
 
     await screen.findByRole('heading', { name: 'Alex Rivera' })
-    const dark = screen.getByRole('button', { name: 'Dark theme' })
+    const dark = screen.getByRole('button', { name: 'Dark' })
     await user.click(dark)
 
     expect(document.documentElement).toHaveClass('dark')

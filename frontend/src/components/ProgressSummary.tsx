@@ -1,7 +1,6 @@
 import {
   formatLastActivity,
   formatWeekLabel,
-  initials,
   lessonsInWindow,
   peakWeek,
   progressStatus,
@@ -21,87 +20,90 @@ export function ProgressSummary({ progress }: ProgressSummaryProps) {
   const weekCount = progress.weekly_activity.length
 
   return (
-    <section className="rounded-card border border-track bg-bg p-4 md:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent"
-          >
-            {initials(progress.learner.name)}
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-lg font-semibold">{progress.learner.name}</h2>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                  status === 'completed'
-                    ? 'bg-success-soft text-success'
-                    : status === 'in-progress'
-                      ? 'bg-accent-soft text-accent'
-                      : 'bg-surface text-muted'
-                }`}
-              >
-                {statusLabel(status)}
-              </span>
-            </div>
-            <p className="mt-0.5 text-sm text-muted">{progress.program.name}</p>
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs tracking-[0.08em] text-muted uppercase">
+            {progress.program.name}
+          </p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              {progress.learner.name}
+            </h2>
+            <span
+              className={`text-sm font-medium ${
+                status === 'completed'
+                  ? 'text-success'
+                  : status === 'in-progress'
+                    ? 'text-accent'
+                    : 'text-muted'
+              }`}
+            >
+              {statusLabel(status)}
+            </span>
           </div>
         </div>
         <p className="text-sm text-muted">
-          Last activity {formatLastActivity(progress.last_activity_at)}
+          Last activity{' '}
+          <span className="text-text">{formatLastActivity(progress.last_activity_at)}</span>
         </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-wrap items-end gap-8">
-          <p>
-            <span className="text-4xl font-semibold tracking-tight">
+      <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-end">
+        <div>
+          <p className="flex items-baseline gap-2">
+            <span className="text-5xl font-semibold tracking-tight tabular-nums">
               {progress.progress_percent}%
             </span>
-            <span className="mt-1 block text-xs text-muted">Overall progress</span>
+            <span className="text-sm text-muted">overall</span>
           </p>
-          <p className="pb-1 text-sm text-muted">
+          <div className="mt-4">
+            <ProgressBar
+              value={progress.progress_percent}
+              label="Overall lesson progress"
+            />
+          </div>
+          <p className="mt-3 text-sm text-muted">
             <span className="font-medium text-text">
-              {progress.modules_completed} / {progress.modules_total}
+              {progress.lessons_completed}/{progress.lessons_total}
             </span>{' '}
-            modules completed
-          </p>
-        </div>
-        <dl className="grid grid-cols-3 gap-6 text-sm">
-          <div>
-            <dt className="text-xs text-muted">Modules</dt>
-            <dd className="font-medium">
+            lessons ·{' '}
+            <span className="font-medium text-text">
               {progress.modules_completed}/{progress.modules_total}
+            </span>{' '}
+            modules
+          </p>
+          {status === 'not-started' ? (
+            <p className="mt-3 text-sm text-muted">
+              Enrolled, but has not started yet.
+            </p>
+          ) : null}
+        </div>
+
+        <dl className="grid grid-cols-3 gap-4 border-t border-track pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+          <div>
+            <dt className="text-xs text-muted">Modules done</dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">
+              {progress.modules_completed}
+              <span className="text-sm font-normal text-muted">
+                /{progress.modules_total}
+              </span>
             </dd>
           </div>
           <div>
             <dt className="text-xs text-muted">
-              Lessons ({weekCount}w)
+              Lessons{weekCount > 0 ? ` · ${weekCount}w` : ''}
             </dt>
-            <dd className="font-medium">{lessons}</dd>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">{lessons}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted">Peak week</dt>
-            <dd className="font-medium text-accent">
+            <dd className="mt-1 text-lg font-semibold">
               {peak ? formatWeekLabel(peak.week_start) : '—'}
             </dd>
           </div>
         </dl>
       </div>
-
-      <div className="mt-4">
-        <ProgressBar
-          value={progress.progress_percent}
-          label="Overall lesson progress"
-        />
-      </div>
-
-      {status === 'not-started' ? (
-        <p className="mt-4 text-sm text-muted">
-          This learner is enrolled but has not started yet.
-        </p>
-      ) : null}
     </section>
   )
 }

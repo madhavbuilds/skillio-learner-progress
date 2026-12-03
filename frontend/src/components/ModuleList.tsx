@@ -17,12 +17,18 @@ export function ModuleList({ modules }: ModuleListProps) {
   })
 
   return (
-    <section className="rounded-card border border-track bg-bg p-4 md:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">Modules progress</h2>
-        <div role="tablist" aria-label="Filter modules" className="flex gap-1">
+    <section>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold tracking-tight">Modules</h3>
+          <p className="mt-1 text-xs text-muted">
+            {modules.filter((module) => module.completed).length} of {modules.length}{' '}
+            complete
+          </p>
+        </div>
+        <div role="tablist" aria-label="Filter modules" className="flex gap-4 text-xs">
           <FilterTab
-            label={`All (${modules.length})`}
+            label="All"
             selected={filter === 'all'}
             onSelect={() => setFilter('all')}
           />
@@ -42,32 +48,24 @@ export function ModuleList({ modules }: ModuleListProps) {
       {visible.length === 0 ? (
         <p className="text-sm text-muted">No modules in this view.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-track">
           {visible.map((module) => (
-            <li
-              key={module.id}
-              className="rounded-card border border-track bg-surface px-3 py-3"
-            >
-              <div className="mb-3 flex items-center gap-3">
-                <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-medium ${
-                    module.completed
-                      ? 'bg-success-soft text-success'
-                      : 'bg-track text-muted'
-                  }`}
-                  aria-hidden="true"
-                >
-                  {module.completed ? '✓' : module.position}
-                </span>
-                <div className="min-w-0 flex-1">
+            <li key={module.id} className="py-4 first:pt-0 last:pb-0">
+              <div className="mb-2 flex items-start justify-between gap-4">
+                <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
-                    {module.position}. {module.title}
+                    <span className="text-muted">{module.position}.</span> {module.title}
                   </p>
-                  <p className="text-xs text-muted">
-                    {module.lessons_completed} / {module.lessons_total} lessons
+                  <p className="mt-0.5 text-xs text-muted">
+                    {module.lessons_completed}/{module.lessons_total} lessons
+                    {module.completed ? ' · Done' : ''}
                   </p>
                 </div>
-                <p className="text-xs font-medium text-muted">
+                <p
+                  className={`shrink-0 text-sm font-medium tabular-nums ${
+                    module.completed ? 'text-success' : 'text-muted'
+                  }`}
+                >
                   {module.progress_percent}%
                 </p>
               </div>
@@ -97,8 +95,10 @@ function FilterTab({
       type="button"
       role="tab"
       aria-selected={selected}
-      className={`rounded-full px-3 py-1 text-xs ${
-        selected ? 'bg-surface font-medium text-text' : 'text-muted'
+      className={`cursor-pointer border-b-2 pb-1 transition-colors ${
+        selected
+          ? 'border-accent font-medium text-text'
+          : 'border-transparent text-muted hover:text-text'
       }`}
       onClick={onSelect}
     >

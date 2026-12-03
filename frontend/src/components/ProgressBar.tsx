@@ -8,7 +8,7 @@ export function ProgressBar({ value, label }: ProgressBarProps) {
 
   return (
     <div
-      className="h-2 overflow-hidden rounded-full bg-track"
+      className="h-1.5 overflow-hidden rounded-full bg-track"
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}

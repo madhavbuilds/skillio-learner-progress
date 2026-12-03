@@ -51,7 +51,7 @@ Useful entries include:
 
 - The progress card needs each module’s title and lesson counts. The API previously returned only module totals, so `modules[]` was added to the progress response. Counts and percents are still calculated in `services/progress.py`.
 - Vite proxies `/api` to `http://127.0.0.1:8000` during `npm run dev`.
-- Screenshot layout is followed, but colours stay on the PDF tokens. Programs and Settings are visual only.
+- Sidebar / Settings / Programs chrome was removed; the page is a single progress view with a searchable learner combobox, shimmer loading skeletons, and pointer cursors on interactive controls.
 - AI mistake caught in review: a screen-reader label repeated “Last activity” next to the visible label. Removed the duplicate. Component tests also needed explicit Testing Library cleanup, otherwise later tests saw leftover learners.
 
 ### 2026-12-03 — Code cleanup

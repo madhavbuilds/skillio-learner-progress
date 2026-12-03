@@ -35,14 +35,14 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 
 - **Tooling:** Vite, React, TypeScript, Tailwind CSS v4, Vitest, React Testing Library
 - **Current state:** Learner progress admin view. Fetches `/api/learners` and `/api/learners/{id}/progress` through the Vite dev proxy. Theme toggle sets the `dark` class so the PDF tokens switch.
-- **Responsibility:** Present the learner progress card, learner switching, chart, and loading / empty / error states
+- **Responsibility:** Present the learner progress card, searchable learner switching, chart, and loading / empty / error states
 - **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`. The theme toggle adds or removes `dark` on the document element.
 - **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
   - `src/main.tsx` — app entry
   - `src/App.tsx` — page shell and data loading
   - `src/api.ts` / `src/types.ts` — API client and response types
-  - `src/components/` — sidebar, summary, chart, module list, theme toggle, learner select
+  - `src/components/` — search combobox, summary, chart, module list, theme toggle, loading skeleton
 
 ## Backend
 
