@@ -1,41 +1,42 @@
 # Skillio Learner Progress Card
 
-Take-home assessment: a small full-stack learner progress card for an admin to review how learners are progressing through a learning program.
+Full-stack take-home: an admin **Learner Progress Card** backed by SQLite, a FastAPI API, and a React frontend.
 
-Current progress: project setup, **database schema + seed data**, and the **learner progress API** are in place. The progress card UI is not implemented yet.
+Progress is always calculated on the **backend**. The frontend only displays API data.
 
-## Stack
+**Repo:** [madhavbuilds/skillio-learner-progress](https://github.com/madhavbuilds/skillio-learner-progress)
 
-| Layer | Technology |
+---
+
+## Status
+
+| Area | Status |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS |
-| Backend | Python, FastAPI, SQLAlchemy |
-| Database | SQLite |
-| Frontend tests | Vitest, React Testing Library |
-| Backend tests | Pytest |
+| Database schema + seed data | Done |
+| Learner list + progress API | Done |
+| Backend progress calculations | Done |
+| Backend tests (Pytest) | Done |
+| Frontend scaffold + design tokens | Done |
+| Progress card UI | Not yet |
+| Chart / theme toggle / PR write-up | Not yet |
 
-## Project structure
+---
 
-```text
-.
-├── AGENTS.md              # Project rules for AI-assisted development
-├── README.md
-├── docs/                  # Requirements, plan, architecture, notes, testing
-├── frontend/              # React + Vite app
-└── backend/               # FastAPI app + SQLite
-    ├── app/               # Models, db helpers, seed logic
-    ├── scripts/           # init_db.py, seed.py
-    ├── data/              # Local SQLite DB (gitignored)
-    └── tests/
+## Quick start
+
+### 1. Backend
+
+```bash
+cd backend
+uv sync
+uv run python scripts/seed.py
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
-## Prerequisites
+- Health: http://127.0.0.1:8000/health  
+- Docs: http://127.0.0.1:8000/docs  
 
-- Node.js 20+ and npm
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/) (recommended for backend dependencies)
-
-## Frontend setup and run
+### 2. Frontend
 
 ```bash
 cd frontend
@@ -43,84 +44,155 @@ npm install
 npm run dev
 ```
 
-The Vite app defaults to [http://127.0.0.1:5173](http://127.0.0.1:5173).
+App: http://127.0.0.1:5173  
 
-Useful scripts:
+> Seed the database before calling the API. The SQLite file is created at `backend/data/skillio.db` and is **not** committed to Git (by design).
 
-```bash
-npm run test        # run Vitest once
-npm run test:watch  # Vitest watch mode
-npm run build       # production build
+---
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Python 3.12, FastAPI, SQLAlchemy |
+| Database | SQLite |
+| Frontend tests | Vitest, React Testing Library |
+| Backend tests | Pytest |
+
+---
+
+## Project structure
+
+```text
+.
+├── AGENTS.md                 # AI / project rules
+├── README.md
+├── docs/                     # Requirements, plan, architecture, notes, testing
+├── frontend/                 # React + Vite app
+└── backend/
+    ├── app/
+    │   ├── models.py         # Database schema (this is the "DB code")
+    │   ├── seed.py           # Fictional seed data
+    │   ├── services/         # Progress + completion logic
+    │   ├── routers/          # HTTP endpoints
+    │   └── ...
+    ├── scripts/              # init_db.py, seed.py
+    ├── data/                 # skillio.db created locally (gitignored)
+    └── tests/
 ```
 
-## Backend setup and run
+### Where is the database on GitHub?
 
-```bash
-cd backend
-uv sync
-uv run uvicorn app.main:app --reload --port 8000
-```
+You will **not** see `skillio.db` in the repo. Reviewers get the schema and seed from code:
 
-Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+- Schema: [`backend/app/models.py`](backend/app/models.py)
+- Seed logic: [`backend/app/seed.py`](backend/app/seed.py)
+- Create/seed command: `uv run python scripts/seed.py`
 
-API examples (seed the database first):
+---
+
+## API
+
+Base URL: `http://127.0.0.1:8000`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Health check |
+| `GET` | `/api/learners` | Learner id + name (for selector) |
+| `GET` | `/api/learners/{id}/progress` | Progress for that learner’s earliest enrollment |
+
+### Examples
 
 ```bash
 curl http://127.0.0.1:8000/api/learners
 curl http://127.0.0.1:8000/api/learners/1/progress
 ```
 
-- `GET /api/learners` — learner id + name for the selector
-- `GET /api/learners/{id}/progress` — progress for the learner’s earliest enrollment (404 if unknown)
+### Progress payload (shape)
 
-### Database initialize and seed
+```json
+{
+  "learner": { "id": 1, "name": "Alex Rivera" },
+  "program": { "id": 1, "name": "Full-Stack Web Development" },
+  "lessons_completed": 0,
+  "lessons_total": 10,
+  "progress_percent": 0,
+  "modules_completed": 0,
+  "modules_total": 3,
+  "last_activity_at": null,
+  "weekly_activity": []
+}
+```
 
-SQLite file: `backend/data/skillio.db` (created automatically; ignored by Git).
+Unknown learner → `404`.
+
+**Multi-program rule:** if a learner has several enrollments, progress uses the **earliest** `enrolled_at`.
+
+---
+
+## Database seed
 
 ```bash
 cd backend
-uv sync
-
-# Create tables only
-uv run python scripts/init_db.py
-
-# Create tables (if needed) and seed fictional tech-program data
-# Clears existing seed rows first, then inserts a clean deterministic dataset
 uv run python scripts/seed.py
 ```
 
-For local development, running the seed script alone is enough; it initializes tables first and replaces prior seed data safely.
+This command:
 
-### Backend tests
+1. Creates tables if needed  
+2. Clears existing rows  
+3. Loads a clean deterministic dataset  
+
+Current seed includes **7 tech programs** and **10 learners** at different progress stages.
+
+Tables only (no data):
 
 ```bash
-cd backend
-uv run pytest
+uv run python scripts/init_db.py
 ```
 
-Tests use temporary SQLite databases and do not modify `backend/data/skillio.db`.
+---
 
-If you prefer pip instead of uv:
+## Tests
+
+```bash
+# Backend (uses temporary DBs; does not touch skillio.db)
+cd backend && uv run pytest
+
+# Frontend
+cd frontend && npm run test
+```
+
+---
+
+## Design tokens
+
+Frontend colours use the assessment tokens as CSS variables in `frontend/src/index.css` (light + `.dark`), wired into Tailwind. Do not hard-code theme colours in components.
+
+---
+
+## Documentation
+
+| Doc | Contents |
+| --- | --- |
+| [Assessment requirements](docs/assessment-requirements.md) | Extracted brief |
+| [Implementation plan](docs/implementation-plan.md) | Milestone checklist |
+| [Architecture](docs/architecture.md) | System design |
+| [Implementation notes](docs/implementation-notes.md) | Decisions and trade-offs |
+| [Testing](docs/testing.md) | Test approach and verification |
+
+---
+
+## Pip fallback (optional)
+
+If you prefer not to use `uv`:
 
 ```bash
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install fastapi "uvicorn[standard]" sqlalchemy pytest httpx
+python scripts/seed.py
 uvicorn app.main:app --reload --port 8000
 ```
-
-## Documentation
-
-- [Assessment requirements](docs/assessment-requirements.md)
-- [Implementation plan](docs/implementation-plan.md)
-- [Architecture](docs/architecture.md)
-- [Implementation notes](docs/implementation-notes.md)
-- [Testing approach](docs/testing.md)
-
-## Not implemented yet
-
-- Learner progress card UI
-- Chart, theme toggle UI, and submission PR description
-
-See `docs/implementation-plan.md` for the milestone checklist.
