@@ -30,7 +30,7 @@ cd backend && uv run pytest
 ## Frontend tests
 
 - Scaffold smoke test exists (`src/App.test.tsx`)
-- Progress card tests in `src/App.test.tsx`: render, learner switch, previous/next learner buttons, empty state, loading, API error, theme toggle, module filter
+- Progress card tests in `src/App.test.tsx`: render, search, employee dropdown (keyboard), previous/next learner buttons, empty state, loading, API error, theme toggle, module filter
 
 ## Backend tests
 
@@ -141,6 +141,17 @@ cd backend && uv run pytest
 | No page scroll (iframe probes) | 0 px page and pane overflow at 1024×700, 1280×720, 1366×768, 1440×900, 1470×745 |
 | Horizontal overflow | 0 px at 390 px and 768 px wide |
 | Rule scan | No hex/rgba colours or default shadows in components; only `rounded-card`; no half-step spacing; no `any` |
+| Console | No errors |
+
+### Employee dropdown and restructure verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 8 passed |
+| `npx tsc -b` / `npm run build` | Succeeded |
+| `npm run lint` | No warnings or errors |
+| Browser | Dropdown lists all 10 employees; End + Enter picks the last one; search "jor" finds Jordan Lee; stepper moves to the next learner |
+| Layout | No page or horizontal overflow at 1470×801 |
 | Console | No errors |
 
 ### Not covered yet

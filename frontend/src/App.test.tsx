@@ -150,6 +150,27 @@ describe('Learner progress card', () => {
     expect(screen.getAllByText('Aug 18').length).toBeGreaterThan(0)
   })
 
+  it('selects an employee from the dropdown with the keyboard', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    const trigger = screen.getByRole('button', { name: 'Employee Alex Rivera' })
+    await user.click(trigger)
+
+    const listbox = screen.getByRole('listbox', { name: 'Employees' })
+    expect(within(listbox).getAllByRole('option')).toHaveLength(learners.length)
+    expect(within(listbox).getByRole('option', { name: /Alex Rivera/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Employee Riley Chen' })).toHaveFocus()
+  })
+
   it('shows an error when progress cannot be loaded', async () => {
     mockFetch(true)
     render(<App />)

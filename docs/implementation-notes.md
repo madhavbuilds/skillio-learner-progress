@@ -79,3 +79,10 @@ Useful entries include:
 - **Rule fixes found in review:** the search dropdown used Tailwind's default black `shadow-xl`, which is a colour outside the tokens. It now uses `shadow-text/10`. The overall percent is split across two elements for styling, so the tests now assert the progress bar's `aria-valuenow` (the backend value) instead of matching the text `0%`.
 - **Mobile bug caught in the browser:** the grid column grew to fit the non-wrapping badge and program name, which caused horizontal scrolling at 390 px. Fixed with `grid-cols-[minmax(0,1fr)]`.
 
+### 2026-12-03 — Employee dropdown and code structure
+
+- **Employee dropdown next to the search bar.** The admin can now open a dropdown listing every employee, as well as searching by name. A sidebar roster was tried first and dropped in favour of the dropdown, which keeps the full-width layout.
+- **Bug found while doing this:** focusing the old search field showed only the learner already selected, because their name stayed in the box and acted as a filter. The search bar now starts empty and only lists matches once you type.
+- **Restructure:** data fetching moved to `hooks/useLearners.ts` and theme handling to `hooks/useTheme.ts`. The header, stepper, shared option row, avatar, and icons are now their own components. The `Theme` type is declared once in `types.ts`. Removed the unused `--color-success-soft` token.
+- **Lint now clean.** The data hooks work out "loading" from whether the stored result matches the selected learner, instead of setting state at the start of an effect. That removed the remaining `set-state-in-effect` warnings.
+

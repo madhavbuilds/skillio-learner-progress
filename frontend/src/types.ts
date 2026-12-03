@@ -37,3 +37,5 @@ export type LearnerProgress = {
 }
 
 export type ProgressStatus = 'not-started' | 'in-progress' | 'completed'
+
+export type Theme = 'light' | 'dark'

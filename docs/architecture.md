@@ -41,9 +41,12 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
   - `src/main.tsx` — app entry
-  - `src/App.tsx` — page shell and data loading
+  - `src/App.tsx` — page layout and loading / empty / error states
   - `src/api.ts` / `src/types.ts` — API client and response types
-  - `src/components/` — search combobox, summary, segmented progress bar, status badge, chart, module list, theme toggle, loading skeleton
+  - `src/hooks/useLearners.ts` — learner list and selected learner's progress
+  - `src/hooks/useTheme.ts` — light/dark theme with `localStorage` persistence
+  - `src/components/AppHeader.tsx` — brand, learner search, employee dropdown, previous/next stepper, theme toggle
+  - `src/components/` — progress summary, segmented progress bar, weekly chart, module list, status badge, shared learner option/avatar, icons, loading skeleton
 - **Fonts:** Instrument Serif, Geist, and Geist Mono, self-hosted via `@fontsource` packages
 
 ## Backend

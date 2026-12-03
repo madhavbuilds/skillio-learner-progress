@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { padNumber } from '../format'
 import type { ModuleProgress } from '../types'
+import { CheckIcon } from './icons'
 import { SectionHeading } from './SectionHeading'
 
 type Filter = 'all' | 'completed' | 'remaining'
@@ -121,19 +122,5 @@ function ModuleRow({ module }: { module: ModuleProgress }) {
         {module.lessons_completed} of {module.lessons_total} lessons
       </p>
     </li>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
-      <path
-        d="m3.5 8.5 3 3 6-7"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }
