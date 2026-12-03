@@ -5,6 +5,7 @@ description = "Skillio Learner Progress Card API"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.1",
+    "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.55.0",
 ]
 
