@@ -1,4 +1,4 @@
-export type ProgressSegment = {
+type ProgressSegment = {
   id: number
   /** Relative width of the segment, e.g. the module's lesson count. */
   weight: number

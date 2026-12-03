@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { padNumber } from '../format'
 import type { ModuleProgress } from '../types'
+import { CheckIcon } from './icons'
 import { SectionHeading } from './SectionHeading'
 
 type Filter = 'all' | 'completed' | 'remaining'
@@ -34,7 +35,7 @@ export function ModuleList({ modules }: ModuleListProps) {
         <div
           role="tablist"
           aria-label="Filter modules"
-          className="flex gap-1 rounded-card border border-track p-1 text-xs"
+          className="flex gap-1 rounded-card border border-muted p-1 text-xs"
         >
           {FILTERS.map((option) => (
             <button
@@ -42,7 +43,7 @@ export function ModuleList({ modules }: ModuleListProps) {
               type="button"
               role="tab"
               aria-selected={filter === option.value}
-              className={`rounded-card px-3 py-1 font-medium transition-colors ${
+              className={`rounded-card px-3 py-1 font-medium transition-colors pointer-coarse:py-2 ${
                 filter === option.value
                   ? 'bg-text text-bg'
                   : 'text-muted hover:text-text'
@@ -76,7 +77,7 @@ function ModuleRow({ module }: { module: ModuleProgress }) {
   return (
     <li
       className={`border-t-2 pt-4 ${
-        module.completed ? 'border-success' : started ? 'border-accent' : 'border-track'
+        module.completed ? 'border-success' : started ? 'border-accent' : 'border-muted'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -121,19 +122,5 @@ function ModuleRow({ module }: { module: ModuleProgress }) {
         {module.lessons_completed} of {module.lessons_total} lessons
       </p>
     </li>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
-      <path
-        d="m3.5 8.5 3 3 6-7"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }

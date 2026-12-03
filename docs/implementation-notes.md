@@ -79,3 +79,48 @@ Useful entries include:
 - **Rule fixes found in review:** the search dropdown used Tailwind's default black `shadow-xl`, which is a colour outside the tokens. It now uses `shadow-text/10`. The overall percent is split across two elements for styling, so the tests now assert the progress bar's `aria-valuenow` (the backend value) instead of matching the text `0%`.
 - **Mobile bug caught in the browser:** the grid column grew to fit the non-wrapping badge and program name, which caused horizontal scrolling at 390 px. Fixed with `grid-cols-[minmax(0,1fr)]`.
 
+### 2026-12-03 — Responsive pass for phones and tablets
+
+- **Header squeezed on phones.** Search, employee picker, and stepper shared one row, so at 320–390 px the search box showed only "S" and the picker collapsed to its avatar. Now, below `xl`, the brand and theme toggle share the top row and the learner controls get a full-width row of their own. On phones the search box has its own row, with the picker and stepper below it. At `xl` and above everything fits on one line.
+- **Orphaned theme toggle on tablets.** At 768 and 1024 px the header wrapped into three rows with the toggle alone on the last one. It is now pinned top-right. The header at 1024 px stays 115 px tall, so the desktop no-scroll layout still fits.
+- **Picker dropdown off-screen.** It was anchored to the right edge of a narrow button. On phones it now opens from the left.
+- **Summary card on narrow screens.** The program name truncated to "FULL-…" because the status badge took the room. The row now wraps, so the badge drops below the name. Below 400 px the stats use two columns, with "Last active" spanning the full width.
+- **Touch.** The search input is 16 px on touch devices, so iOS Safari no longer zooms the page when it is focused. The theme toggle, module filter, and "Clear" button get taller hit areas on coarse pointers (`pointer-coarse:`). Mouse layouts are unchanged.
+
+### 2026-12-03 — Employee dropdown and code structure
+
+- **Employee dropdown next to the search bar.** The admin can now open a dropdown listing every employee, as well as searching by name. A sidebar roster was tried first and dropped in favour of the dropdown, which keeps the full-width layout.
+- **Bug found while doing this:** focusing the old search field showed only the learner already selected, because their name stayed in the box and acted as a filter. The search bar now starts empty and only lists matches once you type.
+- **Restructure:** data fetching moved to `hooks/useLearners.ts` and theme handling to `hooks/useTheme.ts`. The header, stepper, shared option row, avatar, and icons are now their own components. The `Theme` type is declared once in `types.ts`. Removed the unused `--color-success-soft` token.
+- **Lint now clean.** The data hooks work out "loading" from whether the stored result matches the selected learner, instead of setting state at the start of an effect. That removed the remaining `set-state-in-effect` warnings.
+
+### 2026-12-03 — Visual polish and strict token compliance
+
+- **Interactive weekly chart:** every week is a button with a full spoken label ("Week of Oct 13 – 19: 3 lessons"). The chart is one tab stop with arrow / Home / End movement (roving tabindex). Hovering or focusing a week shows a tooltip with the date range. Hover and focus are tracked separately; an early version hid the tooltip of a keyboard-focused week when the mouse left the chart.
+- **Count-up percentage** (`hooks/useCountUp.ts`): the big number eases from 0 to the API value. Screen readers get the final value from a visually hidden line. It is skipped under `prefers-reduced-motion`, and in jsdom (no `matchMedia`).
+- **Error states with retry:** the list and progress errors are now a designed `ErrorState` with a **Try again** button. The hooks expose `retry()`.
+- **Theme switch fades:** `useTheme` adds a `theme-switching` class for 300 ms, so colours ease only during a switch. Disabled for reduced motion.
+- **Strict token audit against the brief:** removed the derived `--color-accent-soft` tint, all shadows, and `opacity` used as colour (tooltip text, disabled controls). Changed the skeleton shimmer to blend only `track` and `surface`. Every colour in the UI is now one of the seven tokens used directly.
+- **Card radius restored:** the learner panel is a card again (`rounded-card`, 12 px, inset in the full-screen layout), so the brief's "card uses a single 12 px radius" is met literally. The rest of the page stays full-bleed.
+
+### 2026-12-03 — README finalized for reviewers
+
+- Rewrote Quick start around setup → seed → run → test, with prerequisites, proxy note, and a short click-through (Alex / Casey / Riley).
+- Progress payload example now includes `modules[]`. Status table dropped “UI not done”; only PR write-up / screenshots remain open.
+
+### 2026-12-03 — WCAG AA contrast audit (component pairings)
+
+- Measured relative luminance contrast for real component pairings in both themes using the PDF token hex values (not assumed from the table alone).
+- **Text:** main, muted, accent, and success on `bg` / `surface` all meet AA (≥ 4.5:1). Inverted `bg` on `text` / `accent` (logo, active filters, avatars, tooltips) also pass.
+- **Graphics:** accent and success fills against `track` meet ≥ 3:1 for progress/chart meaning. Empty `track` vs `bg`/`surface` is below 3:1 and stays decorative; progress also has text / `aria-valuenow`.
+- **Fixes (tokens unchanged):** interactive control borders that used `track` (~1.2:1) now use `muted` (≥ 5.7:1). Theme toggle selected state uses `bg-text text-bg` instead of low-contrast `surface` on `bg`. Status / not-started module rules use `border-muted`. Active list options use an inset `ring-accent` instead of a near-invisible `bg-bg` wash.
+
+
+### 2026-12-03 — Code quality audit and cleanup
+
+- **Removed dead backend code.** `db.get_engine()` was never called, and the `:memory:` branches in `create_db_engine` were never used (all tests use a temporary file). The seed's `reset` flag was always `True`, and `ENROLLMENTS` only repeated the keys of `ENROLLMENT_DATES`.
+- **Removed duplicate ordering.** `get_learner_progress` re-sorted modules that the `Program.modules` relationship already orders by `position`. Checked by inserting modules out of order: they still come back in position order.
+- **Removed CORS middleware.** The frontend uses relative `/api` URLs, and Vite proxies them in both `dev` and `preview`, so requests are same-origin and the middleware never ran. It also allowed credentials and all methods, which the app does not need. If the frontend is ever served from a different origin, CORS needs to come back.
+- **Bug fixed: status badge from rounded percent.** The frontend chose "Completed" when `progress_percent >= 100`. Python rounds 199/200 to 100%, so a learner with one lesson left would show "Completed". The status now compares `lessons_completed` with `lessons_total`. Added `format.test.ts`.
+- **Test hygiene.** Global `fetch` stubs are reset after each test (`vi.unstubAllGlobals()`), and a leftover `user.clear()` from when the search box was pre-filled is gone.
+- **Left as is, on purpose:** the pytest `httpx` deprecation warning comes from Starlette's test client and would need a dependency change; `@types/node` is used by `tsconfig.node.json`; `scripts/init_db.py` is documented in the README.

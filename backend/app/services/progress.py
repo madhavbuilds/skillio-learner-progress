@@ -117,7 +117,7 @@ def get_learner_progress(session: Session, learner_id: int) -> LearnerProgress:
         )
 
     program = enrollment.program
-    modules = sorted(program.modules, key=lambda module: module.position)
+    modules = program.modules  # ordered by position via the relationship
     lessons_total = sum(len(module.lessons) for module in modules)
 
     completions = list(enrollment.completions)

@@ -5,6 +5,7 @@ import {
   padNumber,
   progressStatus,
 } from '../format'
+import { useCountUp } from '../hooks/useCountUp'
 import type { LearnerProgress } from '../types'
 import { ProgressBar } from './ProgressBar'
 import { StatusBadge } from './StatusBadge'
@@ -14,20 +15,21 @@ type ProgressSummaryProps = {
 }
 
 export function ProgressSummary({ progress }: ProgressSummaryProps) {
-  const status = progressStatus(progress.progress_percent, progress.lessons_completed)
+  const status = progressStatus(progress.lessons_completed, progress.lessons_total)
   const activityTime = formatActivityTime(progress.last_activity_at)
+  const displayedPercent = useCountUp(progress.progress_percent)
 
   return (
     <section
       aria-labelledby="learner-name"
-      className="flex flex-col gap-10 border-b border-track bg-surface p-6 md:p-8 lg:min-h-0 lg:justify-between lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-8 xl:p-12"
+      className="m-4 flex flex-col gap-10 rounded-card border border-track bg-surface p-6 md:m-6 md:p-8 lg:m-4 lg:mr-0 lg:min-h-0 lg:justify-between lg:gap-4 lg:overflow-y-auto lg:p-8 xl:p-12"
     >
       <div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-card bg-accent-soft font-mono text-xs font-medium text-accent"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-card bg-accent font-mono text-xs font-medium text-bg"
             >
               {initials(progress.learner.name)}
             </span>
@@ -46,8 +48,12 @@ export function ProgressSummary({ progress }: ProgressSummaryProps) {
       </div>
 
       <div>
-        <p className="font-display text-[clamp(7rem,min(15vw,30dvh),14rem)] leading-[0.8] tracking-tighter tabular-nums">
-          {progress.progress_percent}
+        <p className="sr-only">{progress.progress_percent}% complete</p>
+        <p
+          aria-hidden="true"
+          className="font-display text-[clamp(7rem,min(15vw,30dvh),14rem)] leading-[0.8] tracking-tighter tabular-nums"
+        >
+          {displayedPercent}
           <span className="text-muted italic">%</span>
         </p>
         <p className="mt-4 max-w-xs text-sm text-muted">
@@ -82,10 +88,10 @@ export function ProgressSummary({ progress }: ProgressSummaryProps) {
           ))}
         </div>
 
-        <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-track pt-6">
+        <dl className="mt-8 grid grid-cols-2 gap-4 border-t min-[400px]:grid-cols-3 border-track pt-6">
           <Stat label="Lessons" value={progress.lessons_completed} total={progress.lessons_total} />
           <Stat label="Modules" value={progress.modules_completed} total={progress.modules_total} />
-          <div className="min-w-0">
+          <div className="col-span-2 min-w-0 min-[400px]:col-span-1">
             <dt className="font-mono text-xs text-muted">Last active</dt>
             <dd className="mt-1">
               <span className="block text-lg leading-tight font-medium">

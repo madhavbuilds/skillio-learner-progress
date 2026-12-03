@@ -2,7 +2,7 @@ import { statusLabel } from '../format'
 import type { ProgressStatus } from '../types'
 
 const tone: Record<ProgressStatus, string> = {
-  'not-started': 'border-track text-muted',
+  'not-started': 'border-muted text-muted',
   'in-progress': 'border-accent text-accent',
   completed: 'border-success text-success',
 }

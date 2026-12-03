@@ -138,7 +138,6 @@ describe('Learner progress card', () => {
     render(<App />)
 
     const search = await screen.findByRole('combobox', { name: /search learners/i })
-    await user.clear(search)
     await user.type(search, 'Riley')
     const listbox = await screen.findByRole('listbox', { name: /learners/i })
     await user.click(within(listbox).getByRole('option', { name: /Riley Chen/i }))
@@ -150,6 +149,27 @@ describe('Learner progress card', () => {
     expect(screen.getAllByText('Aug 18').length).toBeGreaterThan(0)
   })
 
+  it('selects an employee from the dropdown with the keyboard', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    const trigger = screen.getByRole('button', { name: 'Employee Alex Rivera' })
+    await user.click(trigger)
+
+    const listbox = screen.getByRole('listbox', { name: 'Employees' })
+    expect(within(listbox).getAllByRole('option')).toHaveLength(learners.length)
+    expect(within(listbox).getByRole('option', { name: /Alex Rivera/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Employee Riley Chen' })).toHaveFocus()
+  })
+
   it('shows an error when progress cannot be loaded', async () => {
     mockFetch(true)
     render(<App />)
@@ -157,6 +177,34 @@ describe('Learner progress card', () => {
     expect(
       await screen.findByText(/could not load this learner’s progress/i),
     ).toBeInTheDocument()
+  })
+
+  it('retries loading progress after an API error', async () => {
+    mockFetch(true)
+    const user = userEvent.setup()
+    render(<App />)
+
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    mockFetch()
+    await user.click(retry)
+
+    expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
+  })
+
+  it('reads out a week from the chart with the keyboard', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    await user.click(screen.getByRole('button', { name: 'Next learner' }))
+    await screen.findByRole('heading', { name: 'Riley Chen' })
+
+    const week = screen.getByRole('button', { name: 'Week of Aug 18 – 24: 10 lessons' })
+    expect(week).toHaveAttribute('tabindex', '0')
+    await user.click(week)
+    expect(week).toHaveFocus()
+    expect(await screen.findByText('Aug 18 – 24')).toBeInTheDocument()
   })
 
   it('toggles the dark theme from the keyboard-accessible control', async () => {

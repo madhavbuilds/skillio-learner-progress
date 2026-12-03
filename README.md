@@ -1,6 +1,6 @@
 # Skillio Learner Progress Card
 
-Full-stack take-home: an admin **Learner Progress Card** backed by SQLite, a FastAPI API, and a React frontend.
+Full-stack take-home: an admin view of one learner’s progress through a learning program.
 
 Progress is always calculated on the **backend**. The frontend only displays API data.
 
@@ -8,23 +8,19 @@ Progress is always calculated on the **backend**. The frontend only displays API
 
 ---
 
-## Status
+## Prerequisites
 
-| Area | Status |
-| --- | --- |
-| Database schema + seed data | Done |
-| Learner list + progress API | Done |
-| Backend progress calculations | Done |
-| Backend tests (Pytest) | Done |
-| Frontend scaffold + design tokens | Done |
-| Progress card UI, chart, theme toggle | Done |
-| Pull request write-up and screenshots | Not yet |
+- **Node.js** 20+ (for the frontend)
+- **Python** 3.12+
+- **[uv](https://docs.astral.sh/uv/)** (recommended for the backend). A pip fallback is at the bottom.
 
 ---
 
 ## Quick start
 
-### 1. Backend
+Use two terminals. Seed and start the API first, then the UI.
+
+### 1. Backend — setup, seed, run
 
 ```bash
 cd backend
@@ -33,10 +29,21 @@ uv run python scripts/seed.py
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-- Health: http://127.0.0.1:8000/health  
-- Docs: http://127.0.0.1:8000/docs  
+| Check | URL |
+| --- | --- |
+| Health | http://127.0.0.1:8000/health |
+| OpenAPI docs | http://127.0.0.1:8000/docs |
 
-### 2. Frontend
+`scripts/seed.py` creates tables if needed, clears existing rows, and loads a deterministic fictional dataset. The SQLite file is written to `backend/data/skillio.db` and is **gitignored** (by design).
+
+Tables only (no data):
+
+```bash
+cd backend
+uv run python scripts/init_db.py
+```
+
+### 2. Frontend — setup and run
 
 ```bash
 cd frontend
@@ -44,11 +51,49 @@ npm install
 npm run dev
 ```
 
-App: http://127.0.0.1:5173  
+App: http://127.0.0.1:5173
 
-The Vite dev server proxies `/api` to the backend, so start the API before the UI.
+Vite proxies `/api` to `http://127.0.0.1:8000`, so the API must be running for the UI to load learners.
 
-> Seed the database before calling the API. The SQLite file is created at `backend/data/skillio.db` and is **not** committed to Git (by design).
+### 3. What to click through
+
+After both servers are up:
+
+1. Open http://127.0.0.1:5173
+2. **Alex Rivera** — not started (0%)
+3. **Casey Nguyen** — in progress (quiet weeks in the chart)
+4. **Riley Chen** — completed (100%)
+5. Switch learners with search, the employee dropdown, or previous/next
+6. Toggle **Light** / **Dark**
+
+---
+
+## Screenshots
+
+Casey Nguyen at 50% progress (same learner in both themes):
+
+### Light theme
+
+![Learner progress card in light theme](docs/screenshots/learner-progress-light.png)
+
+### Dark theme
+
+![Learner progress card in dark theme](docs/screenshots/learner-progress-dark.png)
+
+---
+
+## Tests
+
+```bash
+# Backend (temporary SQLite files; does not touch backend/data/skillio.db)
+cd backend && uv run pytest
+
+# Frontend
+cd frontend && npm run test
+
+# Frontend production build (optional smoke check)
+cd frontend && npm run build
+```
 
 ---
 
@@ -68,13 +113,13 @@ The Vite dev server proxies `/api` to the backend, so start the API before the U
 
 ```text
 .
-├── AGENTS.md                 # AI / project rules
+├── AGENTS.md
 ├── README.md
 ├── docs/                     # Requirements, plan, architecture, notes, testing
 ├── frontend/                 # React + Vite app
 └── backend/
     ├── app/
-    │   ├── models.py         # Database schema (this is the "DB code")
+    │   ├── models.py         # Schema
     │   ├── seed.py           # Fictional seed data
     │   ├── services/         # Progress + completion logic
     │   ├── routers/          # HTTP endpoints
@@ -90,7 +135,9 @@ You will **not** see `skillio.db` in the repo. Reviewers get the schema and seed
 
 - Schema: [`backend/app/models.py`](backend/app/models.py)
 - Seed logic: [`backend/app/seed.py`](backend/app/seed.py)
-- Create/seed command: `uv run python scripts/seed.py`
+- Create/seed: `uv run python scripts/seed.py`
+
+Current seed: **7** tech programs and **10** learners at different stages (not started, finished, and in between).
 
 ---
 
@@ -101,10 +148,8 @@ Base URL: `http://127.0.0.1:8000`
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/health` | Health check |
-| `GET` | `/api/learners` | Learner id + name (for selector) |
+| `GET` | `/api/learners` | Learner id + name (sorted by name) |
 | `GET` | `/api/learners/{id}/progress` | Progress for that learner’s earliest enrollment |
-
-### Examples
 
 ```bash
 curl http://127.0.0.1:8000/api/learners
@@ -123,48 +168,26 @@ curl http://127.0.0.1:8000/api/learners/1/progress
   "modules_completed": 0,
   "modules_total": 3,
   "last_activity_at": null,
-  "weekly_activity": []
+  "weekly_activity": [],
+  "modules": [
+    {
+      "id": 1,
+      "title": "Frontend Basics",
+      "position": 1,
+      "lessons_completed": 0,
+      "lessons_total": 4,
+      "progress_percent": 0,
+      "completed": false
+    }
+  ]
 }
 ```
 
 Unknown learner → `404`.
 
-**Multi-program rule:** if a learner has several enrollments, progress uses the **earliest** `enrolled_at`.
+**Multi-enrollment rule:** if a learner has several enrollments, progress uses the **earliest** `enrolled_at`.
 
----
-
-## Database seed
-
-```bash
-cd backend
-uv run python scripts/seed.py
-```
-
-This command:
-
-1. Creates tables if needed  
-2. Clears existing rows  
-3. Loads a clean deterministic dataset  
-
-Current seed includes **7 tech programs** and **10 learners** at different progress stages.
-
-Tables only (no data):
-
-```bash
-uv run python scripts/init_db.py
-```
-
----
-
-## Tests
-
-```bash
-# Backend (uses temporary DBs; does not touch skillio.db)
-cd backend && uv run pytest
-
-# Frontend
-cd frontend && npm run test
-```
+**Weekly activity:** ISO weeks from the first to the last completion, including zero-count weeks in between.
 
 ---
 
@@ -188,7 +211,9 @@ Frontend colours use the assessment tokens as CSS variables in `frontend/src/ind
 
 ## Still to submit
 
-- Pull request description and light/dark screenshots
+- Pull request description (embed or link these screenshots in the PR write-up)
+
+---
 
 ## Pip fallback (optional)
 

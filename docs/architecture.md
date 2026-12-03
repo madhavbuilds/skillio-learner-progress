@@ -36,14 +36,18 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Tooling:** Vite, React, TypeScript, Tailwind CSS v4, Vitest, React Testing Library
 - **Current state:** Learner progress admin view. Fetches `/api/learners` and `/api/learners/{id}/progress` through the Vite dev proxy. Theme toggle sets the `dark` class so the PDF tokens switch.
 - **Responsibility:** Present the learner progress card, searchable learner switching, chart, and loading / empty / error states
-- **Layout:** Full-viewport split screen on desktop (learner summary panel on the left, chart and modules on the right, no page scroll at `lg`+). The panes stack on smaller screens.
+- **Layout:** Full-viewport split screen on desktop (learner summary card, 12 px radius, on the left, chart and modules on the right, no page scroll at `lg`+). The panes stack on smaller screens.
 - **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`. The theme toggle adds or removes `dark` on the document element.
 - **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
   - `src/main.tsx` — app entry
-  - `src/App.tsx` — page shell and data loading
+  - `src/App.tsx` — page layout and loading / empty / error states
   - `src/api.ts` / `src/types.ts` — API client and response types
-  - `src/components/` — search combobox, summary, segmented progress bar, status badge, chart, module list, theme toggle, loading skeleton
+  - `src/hooks/useLearners.ts` — learner list and selected learner's progress
+  - `src/hooks/useTheme.ts` — light/dark theme with `localStorage` persistence and a short colour fade on switch
+  - `src/hooks/useCountUp.ts` — eased count-up for the headline percentage (respects reduced motion)
+  - `src/components/AppHeader.tsx` — brand, learner search, employee dropdown, previous/next stepper, theme toggle
+  - `src/components/` — progress summary, segmented progress bar, weekly chart, module list, status badge, shared learner option/avatar, icons, loading skeleton
 - **Fonts:** Instrument Serif, Geist, and Geist Mono, self-hosted via `@fontsource` packages
 
 ## Backend
@@ -52,7 +56,7 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Current state:** Database schema, seed, and learner progress API implemented
 - **Responsibility:** Serve learner/program data; compute progress metrics; return clear HTTP errors
 - **Structure:**
-  - `app/main.py` — FastAPI entry (`/health` + `/api` routers, CORS for Vite)
+  - `app/main.py` — FastAPI entry (`/health` + `/api` routers)
   - `app/db.py` — SQLite engine, FK pragma, `init_db`
   - `app/deps.py` — request-scoped DB session dependency
   - `app/models.py` — SQLAlchemy models
@@ -110,10 +114,9 @@ Seven fictional **tech** programs (primary card focus: **Full-Stack Web Developm
 
 ## Frontend ↔ backend communication
 
-- The frontend will call the backend over HTTP using JSON.
-- During local development, the Vite app and FastAPI app will run as separate processes (typically different ports).
-- CORS on the backend allows local Vite origins (`http://127.0.0.1:5173`, `http://localhost:5173`).
-- Progress is calculated only on the backend; the frontend renders the returned values.
+- The frontend calls the backend over HTTP using JSON, with relative URLs (`/api/learners`, `/api/learners/{id}/progress`) in `src/api.ts`.
+- The Vite app (port 5173) and FastAPI app (port 8000) run as separate processes. Vite proxies `/api` to the backend (`server.proxy` in `vite.config.ts`, which `vite preview` reuses), so the browser only ever talks to one origin and the backend needs no CORS setup.
+- Progress is calculated only on the backend; the frontend renders the returned values. The only thing the frontend derives is the status badge label (not started / in progress / completed), from the backend's lesson counts.
 
 ## Out of scope for the planned architecture
 

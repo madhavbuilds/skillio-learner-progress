@@ -30,7 +30,7 @@ cd backend && uv run pytest
 ## Frontend tests
 
 - Scaffold smoke test exists (`src/App.test.tsx`)
-- Progress card tests in `src/App.test.tsx`: render, learner switch, previous/next learner buttons, empty state, loading, API error, theme toggle, module filter
+- Progress card tests in `src/App.test.tsx`: render, search, employee dropdown (keyboard), previous/next learner buttons, empty state, loading, API error, retry after error, chart week keyboard focus + tooltip, theme toggle, module filter
 
 ## Backend tests
 
@@ -143,9 +143,94 @@ cd backend && uv run pytest
 | Rule scan | No hex/rgba colours or default shadows in components; only `rounded-card`; no half-step spacing; no `any` |
 | Console | No errors |
 
+### Employee dropdown and restructure verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 8 passed |
+| `npx tsc -b` / `npm run build` | Succeeded |
+| `npm run lint` | No warnings or errors |
+| Browser | Dropdown lists all 10 employees; End + Enter picks the last one; search "jor" finds Jordan Lee; stepper moves to the next learner |
+| Layout | No page or horizontal overflow at 1470×801 |
+| Console | No errors |
+
+### Visual polish verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npx tsc -b` / `npm run build` / `npm run lint` | Succeeded; 0 lint warnings |
+| `uv run pytest` | 21 passed |
+| Token audit (grep) | No hex/rgba/`color-mix`/shadow/opacity colours in components; only `rounded-card`; no half-step spacing; no `any` |
+| No-scroll layout | All 10 learners fit with 0 px page or pane overflow at 1024×700 and 1280×720; also checked 1366×768 and 1470×745 |
+| Chart | Hover tooltip; click + ArrowRight moves focus and keeps the tooltip |
+| Count-up | Sampled 32% → 67% → 86% → 96% → 100% |
+| Error + retry | Simulated progress 500 shows "Progress unavailable"; Try again reloads the learner |
+| Theme fade | Background mid-transition grey, then dark; helper class removed after 300 ms |
+| Console | No errors |
+
+### WCAG AA contrast audit (2026-12-03)
+
+Measured WCAG relative-luminance ratios for actual component pairings (PDF token hex values; light and dark). PDF tokens were not changed.
+
+| Pairing | Light | Dark | Need | Result |
+| --- | ---: | ---: | ---: | --- |
+| text / bg | 16.88 | 16.15 | 4.5 | PASS |
+| text / surface | 15.75 | 14.62 | 4.5 | PASS |
+| muted / bg | 6.13 | 7.89 | 4.5 | PASS |
+| muted / surface | 5.72 | 7.14 | 4.5 | PASS |
+| accent / bg | 6.16 | 7.41 | 4.5 | PASS |
+| accent / surface | 5.75 | 6.71 | 4.5 | PASS |
+| success / bg | 5.00 | 8.32 | 4.5 | PASS |
+| success / surface | 4.66 | 7.54 | 4.5 | PASS |
+| bg / text (inverted controls) | 16.88 | 16.15 | 4.5 | PASS |
+| bg / accent (avatar / highlight) | 6.16 | 7.41 | 4.5 | PASS |
+| text / track (default avatar chip) | 13.49 | 11.44 | 4.5 | PASS |
+| accent fill / track | 4.92 | 5.25 | 3.0 | PASS |
+| success fill / track | 3.99 | 5.90 | 3.0 | PASS |
+| focus accent / bg | 6.16 | 7.41 | 3.0 | PASS |
+| focus accent / surface | 5.75 | 6.71 | 3.0 | PASS |
+| muted border / bg (controls after fix) | 6.13 | 7.89 | 3.0 | PASS |
+| muted border / surface | 5.72 | 7.14 | 3.0 | PASS |
+| track / bg (empty bars, separators) | 1.25 | 1.41 | 3.0 | N/A decorative* |
+| track / surface | 1.17 | 1.28 | 3.0 | N/A decorative* |
+
+\*Empty progress tracks, chart baselines, and non-interactive separators stay on `track`. Progress and module state are also available as text / `aria-valuenow` / labels.
+
+Fixes applied: control borders and not-started status rules → `muted`; theme toggle selected → `bg-text text-bg`; list active option → inset `ring-accent`.
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npm run build` | Succeeded |
+
 ### Not covered yet
 
-- Formal automated contrast audit beyond using the PDF tokens
 - Submission screenshots in the pull request description
 
 Note: Pytest currently emits a Starlette deprecation warning about `httpx` / `TestClient`. It does not fail the suite; revisit if a recommended replacement becomes clear before submission.
+
+### Responsive pass verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npm run build` / `npx oxlint` | Succeeded; 0 lint warnings |
+| Horizontal overflow (iframe probes, all 10 learners) | 0 px at 320×568, 390×844, 667×375, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080 |
+| Chart tooltips | Every bar focused for every learner at those sizes; no tooltip outside the viewport |
+| No-scroll layout | 0 px page and pane overflow at 1024×768, 1280×720, 1440×900, 1920×1080 |
+| Visual | Header rows and picker dropdown checked at 320, 390, and 768 px |
+| Console | No errors |
+| Not verified | Real iOS/Android devices (iOS focus-zoom fix and `pointer-coarse` sizes are untested on hardware) |
+
+### Code quality audit verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest` | 21 passed, 1 warning (Starlette `httpx` deprecation, third-party) |
+| `npm run test` | 11 passed (2 files; new `format.test.ts`) |
+| `npm run build` / `npm run lint` | Succeeded; 0 lint warnings |
+| `scripts/seed.py` | 7 programs, 10 learners, 15 modules, 43 lessons, 21 enrollments, 73 completions |
+| API vs `types.ts` | Every field of `/api/learners` and `/api/learners/{id}/progress` matches the TypeScript types; unknown learner returns 404 |
+| Module order | Modules inserted out of order come back sorted by `position` |
+| Browser | Switching through 4 learners makes one progress request each; name, percent, and counter update together; no console errors |

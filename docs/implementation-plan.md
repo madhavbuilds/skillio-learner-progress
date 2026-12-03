@@ -48,14 +48,14 @@ Practical milestone plan for the Skillio Learner Progress Card take-home. Checkb
 ## Milestone 6: Testing, accessibility, and final review
 
 - [x] Add at least one frontend component test for the progress card (Vitest + React Testing Library)
-- [ ] Verify keyboard accessibility
-- [ ] Verify WCAG AA text contrast against design tokens
-- [ ] Run frontend and backend tests
-- [ ] Manual review of loading / empty / error / theme / responsive behaviour
+- [x] Verify keyboard accessibility
+- [x] Verify WCAG AA text contrast against design tokens
+- [x] Run frontend and backend tests
+- [x] Manual review of loading / empty / error / theme / responsive behaviour
 
 ## Milestone 7: README and submission preparation
 
-- [ ] Finalize README (setup, seed, run, test)
+- [x] Finalize README (setup, seed, run, test)
 - [ ] Write pull request description (`PULL_REQUEST.md` or draft PR) with required sections
 - [ ] Capture light and dark screenshots
 - [ ] Record AI notes, limitations, and next steps

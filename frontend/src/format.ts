@@ -7,12 +7,9 @@ export function initials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
 
-export function progressStatus(
-  progressPercent: number,
-  lessonsCompleted: number,
-): ProgressStatus {
+export function progressStatus(lessonsCompleted: number, lessonsTotal: number): ProgressStatus {
   if (lessonsCompleted === 0) return 'not-started'
-  if (progressPercent >= 100) return 'completed'
+  if (lessonsCompleted >= lessonsTotal) return 'completed'
   return 'in-progress'
 }
 
@@ -32,6 +29,19 @@ export function formatWeekLabel(isoDate: string): string {
     month: 'short',
     day: 'numeric',
   }).format(dateFromIsoDate(isoDate))
+}
+
+/** "Sep 15 – 21", or "Sep 29 – Oct 5" when the week crosses a month. */
+export function formatWeekRange(isoDate: string): string {
+  const start = dateFromIsoDate(isoDate)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  const sameMonth = start.getMonth() === end.getMonth()
+  const endText = new Intl.DateTimeFormat('en-US', {
+    month: sameMonth ? undefined : 'short',
+    day: 'numeric',
+  }).format(end)
+  return `${formatWeekLabel(isoDate)} – ${endText}`
 }
 
 function parseDateTime(isoDateTime: string | null): Date | null {
