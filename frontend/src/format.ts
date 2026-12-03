@@ -34,21 +34,33 @@ export function formatWeekLabel(isoDate: string): string {
   }).format(dateFromIsoDate(isoDate))
 }
 
-export function formatLastActivity(isoDateTime: string | null): string {
-  if (!isoDateTime) return 'No activity yet'
+function parseDateTime(isoDateTime: string | null): Date | null {
+  if (!isoDateTime) return null
   const date = new Date(isoDateTime)
-  if (Number.isNaN(date.getTime())) return 'No activity yet'
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+export function formatActivityDate(isoDateTime: string | null): string {
+  const date = parseDateTime(isoDateTime)
+  if (!date) return 'No activity yet'
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+  }).format(date)
+}
+
+export function formatActivityTime(isoDateTime: string | null): string | null {
+  const date = parseDateTime(isoDateTime)
+  if (!date) return null
+  return new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
   }).format(date)
 }
 
-export function lessonsInWindow(weeks: WeeklyActivity[]): number {
-  return weeks.reduce((total, week) => total + week.lessons_completed, 0)
+export function padNumber(value: number): string {
+  return String(value).padStart(2, '0')
 }
 
 export function peakWeek(weeks: WeeklyActivity[]): WeeklyActivity | null {

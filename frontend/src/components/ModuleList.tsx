@@ -1,8 +1,15 @@
 import { useState } from 'react'
-import { ProgressBar } from './ProgressBar'
+import { padNumber } from '../format'
 import type { ModuleProgress } from '../types'
+import { SectionHeading } from './SectionHeading'
 
 type Filter = 'all' | 'completed' | 'remaining'
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'remaining', label: 'Remaining' },
+]
 
 type ModuleListProps = {
   modules: ModuleProgress[]
@@ -10,6 +17,7 @@ type ModuleListProps = {
 
 export function ModuleList({ modules }: ModuleListProps) {
   const [filter, setFilter] = useState<Filter>('all')
+  const completedCount = modules.filter((module) => module.completed).length
   const visible = modules.filter((module) => {
     if (filter === 'completed') return module.completed
     if (filter === 'remaining') return !module.completed
@@ -17,92 +25,115 @@ export function ModuleList({ modules }: ModuleListProps) {
   })
 
   return (
-    <section>
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold tracking-tight">Modules</h3>
-          <p className="mt-1 text-xs text-muted">
-            {modules.filter((module) => module.completed).length} of {modules.length}{' '}
-            complete
-          </p>
+    <section aria-labelledby="modules-heading">
+      <SectionHeading
+        id="modules-heading"
+        title="Modules"
+        detail={`${completedCount} of ${modules.length} complete`}
+      >
+        <div
+          role="tablist"
+          aria-label="Filter modules"
+          className="flex gap-1 rounded-card border border-track p-1 text-xs"
+        >
+          {FILTERS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={filter === option.value}
+              className={`rounded-card px-3 py-1 font-medium transition-colors ${
+                filter === option.value
+                  ? 'bg-text text-bg'
+                  : 'text-muted hover:text-text'
+              }`}
+              onClick={() => setFilter(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
-        <div role="tablist" aria-label="Filter modules" className="flex gap-4 text-xs">
-          <FilterTab
-            label="All"
-            selected={filter === 'all'}
-            onSelect={() => setFilter('all')}
-          />
-          <FilterTab
-            label="Completed"
-            selected={filter === 'completed'}
-            onSelect={() => setFilter('completed')}
-          />
-          <FilterTab
-            label="Remaining"
-            selected={filter === 'remaining'}
-            onSelect={() => setFilter('remaining')}
-          />
-        </div>
-      </div>
+      </SectionHeading>
 
       {visible.length === 0 ? (
-        <p className="text-sm text-muted">No modules in this view.</p>
+        <p className="border-t-2 border-track pt-4 text-sm text-muted">
+          No modules in this view.
+        </p>
       ) : (
-        <ul className="divide-y divide-track">
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-6">
           {visible.map((module) => (
-            <li key={module.id} className="py-4 first:pt-0 last:pb-0">
-              <div className="mb-2 flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    <span className="text-muted">{module.position}.</span> {module.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {module.lessons_completed}/{module.lessons_total} lessons
-                    {module.completed ? ' · Done' : ''}
-                  </p>
-                </div>
-                <p
-                  className={`shrink-0 text-sm font-medium tabular-nums ${
-                    module.completed ? 'text-success' : 'text-muted'
-                  }`}
-                >
-                  {module.progress_percent}%
-                </p>
-              </div>
-              <ProgressBar
-                value={module.progress_percent}
-                label={`${module.title} progress`}
-              />
-            </li>
+            <ModuleRow key={module.id} module={module} />
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   )
 }
 
-function FilterTab({
-  label,
-  selected,
-  onSelect,
-}: {
-  label: string
-  selected: boolean
-  onSelect: () => void
-}) {
+function ModuleRow({ module }: { module: ModuleProgress }) {
+  const started = module.lessons_completed > 0
+
   return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      className={`cursor-pointer border-b-2 pb-1 transition-colors ${
-        selected
-          ? 'border-accent font-medium text-text'
-          : 'border-transparent text-muted hover:text-text'
+    <li
+      className={`border-t-2 pt-4 ${
+        module.completed ? 'border-success' : started ? 'border-accent' : 'border-track'
       }`}
-      onClick={onSelect}
     >
-      {label}
-    </button>
+      <div className="flex items-start justify-between gap-2">
+        <span
+          aria-hidden="true"
+          className={`font-display text-4xl leading-none ${
+            module.completed ? 'text-success' : started ? 'text-accent' : 'text-muted'
+          }`}
+        >
+          {padNumber(module.position)}
+        </span>
+        {module.completed ? (
+          <span className="flex items-center gap-1 font-mono text-xs font-medium text-success">
+            <CheckIcon />
+            Done
+          </span>
+        ) : (
+          <span className="font-mono text-xs text-muted tabular-nums">
+            {module.progress_percent}%
+          </span>
+        )}
+      </div>
+      <p className="mt-3 font-medium">
+        <span className="sr-only">Module {module.position}: </span>
+        {module.title}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
+        {Array.from({ length: module.lessons_total }, (_, index) => (
+          <span
+            key={index}
+            className={`h-1 w-6 rounded-card ${
+              index < module.lessons_completed
+                ? module.completed
+                  ? 'bg-success'
+                  : 'bg-accent'
+                : 'bg-track'
+            }`}
+          />
+        ))}
+      </div>
+      <p className="mt-2 font-mono text-xs text-muted">
+        {module.lessons_completed} of {module.lessons_total} lessons
+      </p>
+    </li>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+      <path
+        d="m3.5 8.5 3 3 6-7"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }

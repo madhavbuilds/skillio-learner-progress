@@ -30,7 +30,7 @@ cd backend && uv run pytest
 ## Frontend tests
 
 - Scaffold smoke test exists (`src/App.test.tsx`)
-- Progress card tests in `src/App.test.tsx`: render, learner switch, empty state, loading, API error, theme toggle, module filter
+- Progress card tests in `src/App.test.tsx`: render, learner switch, previous/next learner buttons, empty state, loading, API error, theme toggle, module filter
 
 ## Backend tests
 
@@ -55,6 +55,7 @@ cd backend && uv run pytest
 - Complete progress
 - Module completion calculation
 - Weekly activity calculation
+- Quiet weeks between activity are returned with a zero count
 - Last activity calculation
 - Earliest-enrollment selection when multiple enrollments exist
 - Health endpoint still works via TestClient
@@ -114,6 +115,33 @@ cd backend && uv run pytest
 | API error | Stopping the API and switching learners showed the progress error |
 | Themes | Light tokens on load; dark toggle set the PDF dark token values |
 | Layout | Wide layout places chart and modules side by side; narrow layout stacks the nav and content |
+
+### Redesign verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 7 passed (`src/App.test.tsx`) |
+| `npx tsc -b` / `npm run build` | Succeeded |
+| `npm run lint` | No errors; 4 pre-existing `set-state-in-effect` warnings |
+| `uv run pytest` | 21 passed |
+| Browser, light theme | Alex Rivera (0%, empty chart), Casey Nguyen (50%, quiet weeks shown as flat) |
+| Browser, dark theme | Riley Chen (100%, success fills, all modules Done) |
+| Narrow viewport (~600px) | Header, search, and card stack cleanly |
+| Keyboard | Focus ring visible on controls; search combobox usable with arrows/Enter |
+| Console | No errors |
+| Contrast (computed) | Muted, accent, and success text on surface pass AA in both themes |
+
+### Full-screen layout verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 7 passed |
+| `npx tsc -b` / `npm run build` | Succeeded |
+| `uv run pytest` | 21 passed |
+| No page scroll (iframe probes) | 0 px page and pane overflow at 1024×700, 1280×720, 1366×768, 1440×900, 1470×745 |
+| Horizontal overflow | 0 px at 390 px and 768 px wide |
+| Rule scan | No hex/rgba colours or default shadows in components; only `rounded-card`; no half-step spacing; no `any` |
+| Console | No errors |
 
 ### Not covered yet
 

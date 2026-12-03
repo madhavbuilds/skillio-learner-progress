@@ -109,10 +109,27 @@ describe('Learner progress card', () => {
 
     expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
     expect(screen.getByText('Full-Stack Web Development')).toBeInTheDocument()
-    expect(screen.getAllByText('0%').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('progressbar', { name: 'Overall lesson progress' }),
+    ).toHaveAttribute('aria-valuenow', '0')
     expect(screen.getByText(/has not started yet/i)).toBeInTheDocument()
     expect(screen.getByText(/not completed any lessons yet/i)).toBeInTheDocument()
-    expect(screen.getByText(/Frontend Basics/)).toBeInTheDocument()
+    const modules = screen.getByRole('region', { name: 'Modules' })
+    expect(within(modules).getByText('Frontend Basics')).toBeInTheDocument()
+  })
+
+  it('steps to the next learner with the keyboard-accessible button', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    expect(screen.getByRole('button', { name: 'Previous learner' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Next learner' }))
+
+    expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
+    expect(screen.getByText('Learner 2 of 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next learner' })).toBeDisabled()
   })
 
   it('searches and switches learners', async () => {
@@ -127,7 +144,9 @@ describe('Learner progress card', () => {
     await user.click(within(listbox).getByRole('option', { name: /Riley Chen/i }))
 
     expect(await screen.findByRole('heading', { name: 'Riley Chen' })).toBeInTheDocument()
-    expect(screen.getAllByText('100%').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('progressbar', { name: 'Overall lesson progress' }),
+    ).toHaveAttribute('aria-valuenow', '100')
     expect(screen.getAllByText('Aug 18').length).toBeGreaterThan(0)
   })
 
@@ -163,9 +182,10 @@ describe('module filter', () => {
     await screen.findByRole('heading', { name: 'Alex Rivera' })
     await user.click(screen.getByRole('tab', { name: 'Completed' }))
 
+    const modules = screen.getByRole('region', { name: 'Modules' })
     await waitFor(() => {
-      expect(screen.queryByText(/Frontend Basics/)).not.toBeInTheDocument()
+      expect(within(modules).queryByText('Frontend Basics')).not.toBeInTheDocument()
     })
-    expect(screen.getByText(/no modules in this view/i)).toBeInTheDocument()
+    expect(within(modules).getByText(/no modules in this view/i)).toBeInTheDocument()
   })
 })

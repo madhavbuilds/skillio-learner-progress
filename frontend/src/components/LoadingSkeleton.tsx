@@ -4,45 +4,48 @@ export function LoadingSkeleton({ label }: { label: string }) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="rounded-card bg-surface px-5 py-6 md:px-8 md:py-8"
+      className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <span className="sr-only">{label}</span>
-      <div className="space-y-3">
-        <div className="skeleton h-3 w-48 rounded-full" />
-        <div className="skeleton h-8 w-64 rounded-full" />
-      </div>
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
-        <div className="space-y-4">
-          <div className="skeleton h-12 w-28 rounded-card" />
-          <div className="skeleton h-1.5 w-full rounded-full" />
-          <div className="skeleton h-3 w-40 rounded-full" />
+      <div className="flex flex-col gap-10 border-b border-track bg-surface p-6 md:p-8 lg:justify-between lg:border-r lg:border-b-0 lg:p-8 xl:p-12">
+        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="skeleton h-10 w-10 rounded-card" />
+            <div className="skeleton h-3 w-48 rounded-card" />
+          </div>
+          <div className="skeleton h-12 w-64 rounded-card" />
         </div>
-        <div className="grid grid-cols-3 gap-4 border-t border-track pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-          <div className="skeleton h-12 rounded-card" />
-          <div className="skeleton h-12 rounded-card" />
-          <div className="skeleton h-12 rounded-card" />
+        <div className="skeleton h-40 w-56 rounded-card" />
+        <div className="space-y-8">
+          <div className="skeleton h-2 w-full rounded-card" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="skeleton h-12 rounded-card" />
+            <div className="skeleton h-12 rounded-card" />
+            <div className="skeleton h-12 rounded-card" />
+          </div>
         </div>
       </div>
-      <div className="mt-10 grid gap-10 border-t border-track pt-8 xl:grid-cols-2">
-        <div>
-          <div className="skeleton mb-5 h-3 w-32 rounded-full" />
-          <div className="flex h-40 items-end gap-2">
-            {Array.from({ length: 7 }, (_, index) => (
+      <div className="flex flex-col gap-10 p-6 md:p-8 xl:p-12">
+        <div className="flex flex-col lg:flex-1">
+          <div className="skeleton mb-6 h-6 w-40 rounded-card" />
+          <div className="flex h-48 items-end gap-2 lg:h-auto lg:flex-1">
+            {Array.from({ length: 6 }, (_, index) => (
               <div
                 key={index}
-                className="skeleton w-full rounded-t-sm"
-                style={{ height: `${28 + ((index * 19) % 55)}%` }}
+                className="skeleton w-full"
+                style={{ height: `${28 + ((index * 23) % 60)}%` }}
               />
             ))}
           </div>
         </div>
         <div>
-          <div className="skeleton mb-5 h-3 w-24 rounded-full" />
-          <div className="space-y-5">
+          <div className="skeleton mb-6 h-6 w-32 rounded-card" />
+          <div className="grid grid-cols-3 gap-6">
             {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="space-y-2">
-                <div className="skeleton h-3 w-2/3 rounded-full" />
-                <div className="skeleton h-1.5 w-full rounded-full" />
+              <div key={index} className="space-y-3">
+                <div className="skeleton h-8 w-12 rounded-card" />
+                <div className="skeleton h-4 w-3/4 rounded-card" />
+                <div className="skeleton h-1 w-20 rounded-card" />
               </div>
             ))}
           </div>
