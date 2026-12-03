@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AppHeader } from './components/AppHeader'
+import { ErrorState } from './components/ErrorState'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
 import { ModuleList } from './components/ModuleList'
 import { ProgressSummary } from './components/ProgressSummary'
@@ -9,12 +10,12 @@ import { useTheme } from './hooks/useTheme'
 
 export default function App() {
   const [theme, setTheme] = useTheme()
-  const { learners, status: listStatus } = useLearnerList()
+  const { learners, status: listStatus, retry: retryList } = useLearnerList()
   const [chosenId, setChosenId] = useState<number | null>(null)
 
   // Default to the first learner until the admin picks someone.
   const selectedId = chosenId ?? learners[0]?.id ?? null
-  const { progress, failed, loading } = useLearnerProgress(selectedId)
+  const { progress, failed, loading, retry: retryProgress } = useLearnerProgress(selectedId)
 
   const listLoading = listStatus === 'loading'
   const listFailed = listStatus === 'error'
@@ -40,12 +41,20 @@ export default function App() {
 
       <main id="learner-progress" className="flex min-w-0 flex-1 flex-col lg:min-h-0">
         {listFailed ? (
-          <StatusMessage>
-            Could not load learners. Check that the API is running, then refresh the page.
-          </StatusMessage>
+          <ErrorState
+            title="Could not reach Skillio"
+            message="Could not load learners. Check that the API is running, then try again."
+            onRetry={retryList}
+          />
         ) : null}
         {noLearners ? <StatusMessage>No learners are available yet.</StatusMessage> : null}
-        {failed ? <StatusMessage>Could not load this learner’s progress.</StatusMessage> : null}
+        {failed ? (
+          <ErrorState
+            title="Progress unavailable"
+            message="Could not load this learner’s progress. Other learners may still load."
+            onRetry={retryProgress}
+          />
+        ) : null}
 
         {listLoading || loading ? (
           <LoadingSkeleton label={listLoading ? 'Loading learners…' : 'Loading progress…'} />

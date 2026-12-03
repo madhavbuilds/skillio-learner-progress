@@ -86,3 +86,12 @@ Useful entries include:
 - **Restructure:** data fetching moved to `hooks/useLearners.ts` and theme handling to `hooks/useTheme.ts`. The header, stepper, shared option row, avatar, and icons are now their own components. The `Theme` type is declared once in `types.ts`. Removed the unused `--color-success-soft` token.
 - **Lint now clean.** The data hooks work out "loading" from whether the stored result matches the selected learner, instead of setting state at the start of an effect. That removed the remaining `set-state-in-effect` warnings.
 
+### 2026-12-03 — Visual polish and strict token compliance
+
+- **Interactive weekly chart:** every week is a button with a full spoken label ("Week of Oct 13 – 19: 3 lessons"). The chart is one tab stop with arrow / Home / End movement (roving tabindex). Hovering or focusing a week shows a tooltip with the date range. Hover and focus are tracked separately; an early version hid the tooltip of a keyboard-focused week when the mouse left the chart.
+- **Count-up percentage** (`hooks/useCountUp.ts`): the big number eases from 0 to the API value. Screen readers get the final value from a visually hidden line. It is skipped under `prefers-reduced-motion`, and in jsdom (no `matchMedia`).
+- **Error states with retry:** the list and progress errors are now a designed `ErrorState` with a **Try again** button. The hooks expose `retry()`.
+- **Theme switch fades:** `useTheme` adds a `theme-switching` class for 300 ms, so colours ease only during a switch. Disabled for reduced motion.
+- **Strict token audit against the brief:** removed the derived `--color-accent-soft` tint, all shadows, and `opacity` used as colour (tooltip text, disabled controls). Changed the skeleton shimmer to blend only `track` and `surface`. Every colour in the UI is now one of the seven tokens used directly.
+- **Card radius restored:** the learner panel is a card again (`rounded-card`, 12 px, inset in the full-screen layout), so the brief's "card uses a single 12 px radius" is met literally. The rest of the page stays full-bleed.
+

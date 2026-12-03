@@ -7,7 +7,7 @@ export function LoadingSkeleton({ label }: { label: string }) {
       className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
     >
       <span className="sr-only">{label}</span>
-      <div className="flex flex-col gap-10 border-b border-track bg-surface p-6 md:p-8 lg:justify-between lg:border-r lg:border-b-0 lg:p-8 xl:p-12">
+      <div className="m-4 flex flex-col gap-10 rounded-card border border-track bg-surface p-6 md:m-6 md:p-8 lg:m-4 lg:mr-0 lg:justify-between lg:p-8 xl:p-12">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <div className="skeleton h-10 w-10 rounded-card" />

@@ -64,7 +64,7 @@ function StepButton({ label, disabled, onClick, children }: StepButtonProps) {
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid h-11 w-11 place-items-center rounded-card border border-track bg-surface text-text transition-colors hover:border-muted disabled:text-muted disabled:opacity-60 disabled:hover:border-track"
+      className="grid h-11 w-11 place-items-center rounded-card border border-track bg-surface text-text transition-colors hover:border-muted disabled:text-muted disabled:hover:border-track"
     >
       {children}
     </button>

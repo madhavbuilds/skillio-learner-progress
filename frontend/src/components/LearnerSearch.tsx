@@ -67,7 +67,7 @@ export function LearnerSearch({
       <div
         className={`flex h-11 items-center gap-2 rounded-card border bg-surface px-3 transition-colors ${
           focused ? 'border-accent' : 'border-track hover:border-muted'
-        } ${inactive ? 'opacity-60' : ''}`}
+        } ${inactive ? 'text-muted' : ''}`}
       >
         <SearchIcon className="h-4 w-4 shrink-0 text-muted" />
         <input
@@ -117,7 +117,7 @@ export function LearnerSearch({
           id={listId}
           role="listbox"
           aria-label="Learners"
-          className="absolute z-20 mt-2 max-h-72 w-full min-w-64 overflow-auto rounded-card border border-track bg-surface p-1 shadow-lg shadow-text/10"
+          className="absolute z-20 mt-2 max-h-72 w-full min-w-64 overflow-auto rounded-card border border-track bg-surface p-1"
         >
           {matches.length === 0 ? (
             <li className="px-2 py-2 text-sm text-muted">No learners match “{trimmed}”.</li>

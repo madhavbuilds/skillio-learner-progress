@@ -34,6 +34,19 @@ export function formatWeekLabel(isoDate: string): string {
   }).format(dateFromIsoDate(isoDate))
 }
 
+/** "Sep 15 – 21", or "Sep 29 – Oct 5" when the week crosses a month. */
+export function formatWeekRange(isoDate: string): string {
+  const start = dateFromIsoDate(isoDate)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  const sameMonth = start.getMonth() === end.getMonth()
+  const endText = new Intl.DateTimeFormat('en-US', {
+    month: sameMonth ? undefined : 'short',
+    day: 'numeric',
+  }).format(end)
+  return `${formatWeekLabel(isoDate)} – ${endText}`
+}
+
 function parseDateTime(isoDateTime: string | null): Date | null {
   if (!isoDateTime) return null
   const date = new Date(isoDateTime)

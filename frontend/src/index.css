@@ -14,7 +14,6 @@
   --color-accent: #2457d6;
   --color-track: #e3e6eb;
   --color-success: #1e7f4f;
-  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
   --radius-card: 12px;
 }
 
@@ -27,7 +26,6 @@
   --color-accent: #7aa2ff;
   --color-track: #2c313a;
   --color-success: #4cc38a;
-  --color-accent-soft: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 /* Expose tokens to Tailwind utility classes (bg-bg, text-muted, etc.) */
@@ -39,7 +37,6 @@
   --color-accent: var(--color-accent);
   --color-track: var(--color-track);
   --color-success: var(--color-success);
-  --color-accent-soft: var(--color-accent-soft);
   --radius-card: 12px;
   --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
@@ -113,7 +110,7 @@ button:disabled,
   background: linear-gradient(
     90deg,
     var(--color-track) 0%,
-    color-mix(in srgb, var(--color-track) 55%, var(--color-surface)) 50%,
+    var(--color-surface) 50%,
     var(--color-track) 100%
   );
   background-size: 200% 100%;
@@ -129,12 +126,28 @@ button:disabled,
   }
 }
 
+/* Added briefly by useTheme so a theme switch fades instead of snapping. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress-fill,
   .bar-rise,
   .fade-in,
   .skeleton {
     animation: none;
+  }
+
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
   }
 
   .skeleton {

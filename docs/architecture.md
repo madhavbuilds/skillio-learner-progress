@@ -36,7 +36,7 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Tooling:** Vite, React, TypeScript, Tailwind CSS v4, Vitest, React Testing Library
 - **Current state:** Learner progress admin view. Fetches `/api/learners` and `/api/learners/{id}/progress` through the Vite dev proxy. Theme toggle sets the `dark` class so the PDF tokens switch.
 - **Responsibility:** Present the learner progress card, searchable learner switching, chart, and loading / empty / error states
-- **Layout:** Full-viewport split screen on desktop (learner summary panel on the left, chart and modules on the right, no page scroll at `lg`+). The panes stack on smaller screens.
+- **Layout:** Full-viewport split screen on desktop (learner summary card, 12 px radius, on the left, chart and modules on the right, no page scroll at `lg`+). The panes stack on smaller screens.
 - **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`. The theme toggle adds or removes `dark` on the document element.
 - **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
@@ -44,7 +44,8 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
   - `src/App.tsx` — page layout and loading / empty / error states
   - `src/api.ts` / `src/types.ts` — API client and response types
   - `src/hooks/useLearners.ts` — learner list and selected learner's progress
-  - `src/hooks/useTheme.ts` — light/dark theme with `localStorage` persistence
+  - `src/hooks/useTheme.ts` — light/dark theme with `localStorage` persistence and a short colour fade on switch
+  - `src/hooks/useCountUp.ts` — eased count-up for the headline percentage (respects reduced motion)
   - `src/components/AppHeader.tsx` — brand, learner search, employee dropdown, previous/next stepper, theme toggle
   - `src/components/` — progress summary, segmented progress bar, weekly chart, module list, status badge, shared learner option/avatar, icons, loading skeleton
 - **Fonts:** Instrument Serif, Geist, and Geist Mono, self-hosted via `@fontsource` packages

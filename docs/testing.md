@@ -30,7 +30,7 @@ cd backend && uv run pytest
 ## Frontend tests
 
 - Scaffold smoke test exists (`src/App.test.tsx`)
-- Progress card tests in `src/App.test.tsx`: render, search, employee dropdown (keyboard), previous/next learner buttons, empty state, loading, API error, theme toggle, module filter
+- Progress card tests in `src/App.test.tsx`: render, search, employee dropdown (keyboard), previous/next learner buttons, empty state, loading, API error, retry after error, chart week keyboard focus + tooltip, theme toggle, module filter
 
 ## Backend tests
 
@@ -152,6 +152,21 @@ cd backend && uv run pytest
 | `npm run lint` | No warnings or errors |
 | Browser | Dropdown lists all 10 employees; End + Enter picks the last one; search "jor" finds Jordan Lee; stepper moves to the next learner |
 | Layout | No page or horizontal overflow at 1470×801 |
+| Console | No errors |
+
+### Visual polish verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npx tsc -b` / `npm run build` / `npm run lint` | Succeeded; 0 lint warnings |
+| `uv run pytest` | 21 passed |
+| Token audit (grep) | No hex/rgba/`color-mix`/shadow/opacity colours in components; only `rounded-card`; no half-step spacing; no `any` |
+| No-scroll layout | All 10 learners fit with 0 px page or pane overflow at 1024×700 and 1280×720; also checked 1366×768 and 1470×745 |
+| Chart | Hover tooltip; click + ArrowRight moves focus and keeps the tooltip |
+| Count-up | Sampled 32% → 67% → 86% → 96% → 100% |
+| Error + retry | Simulated progress 500 shows "Progress unavailable"; Try again reloads the learner |
+| Theme fade | Background mid-transition grey, then dark; helper class removed after 300 ms |
 | Console | No errors |
 
 ### Not covered yet

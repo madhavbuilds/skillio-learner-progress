@@ -180,6 +180,34 @@ describe('Learner progress card', () => {
     ).toBeInTheDocument()
   })
 
+  it('retries loading progress after an API error', async () => {
+    mockFetch(true)
+    const user = userEvent.setup()
+    render(<App />)
+
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    mockFetch()
+    await user.click(retry)
+
+    expect(await screen.findByRole('heading', { name: 'Alex Rivera' })).toBeInTheDocument()
+  })
+
+  it('reads out a week from the chart with the keyboard', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Alex Rivera' })
+    await user.click(screen.getByRole('button', { name: 'Next learner' }))
+    await screen.findByRole('heading', { name: 'Riley Chen' })
+
+    const week = screen.getByRole('button', { name: 'Week of Aug 18 – 24: 10 lessons' })
+    expect(week).toHaveAttribute('tabindex', '0')
+    await user.click(week)
+    expect(week).toHaveFocus()
+    expect(await screen.findByText('Aug 18 – 24')).toBeInTheDocument()
+  })
+
   it('toggles the dark theme from the keyboard-accessible control', async () => {
     mockFetch()
     const user = userEvent.setup()

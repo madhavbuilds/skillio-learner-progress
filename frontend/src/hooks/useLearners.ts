@@ -7,6 +7,7 @@ type ListStatus = 'loading' | 'ready' | 'error'
 export function useLearnerList() {
   const [learners, setLearners] = useState<LearnerSummary[]>([])
   const [status, setStatus] = useState<ListStatus>('loading')
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let ignore = false
@@ -22,9 +23,14 @@ export function useLearnerList() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [attempt])
 
-  return { learners, status }
+  function retry() {
+    setStatus('loading')
+    setAttempt((count) => count + 1)
+  }
+
+  return { learners, status, retry }
 }
 
 type ProgressResult = {
@@ -37,6 +43,7 @@ type ProgressResult = {
 // requested learner, so the effect never has to reset state up front.
 export function useLearnerProgress(learnerId: number | null) {
   const [result, setResult] = useState<ProgressResult | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (learnerId === null) return
@@ -51,12 +58,18 @@ export function useLearnerProgress(learnerId: number | null) {
     return () => {
       ignore = true
     }
-  }, [learnerId])
+  }, [learnerId, attempt])
+
+  function retry() {
+    setResult(null)
+    setAttempt((count) => count + 1)
+  }
 
   const current = result?.learnerId === learnerId ? result : null
   return {
     progress: current?.progress ?? null,
     failed: current?.failed ?? false,
     loading: learnerId !== null && current === null,
+    retry,
   }
 }
