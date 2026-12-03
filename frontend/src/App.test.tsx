@@ -138,7 +138,6 @@ describe('Learner progress card', () => {
     render(<App />)
 
     const search = await screen.findByRole('combobox', { name: /search learners/i })
-    await user.clear(search)
     await user.type(search, 'Riley')
     const listbox = await screen.findByRole('listbox', { name: /learners/i })
     await user.click(within(listbox).getByRole('option', { name: /Riley Chen/i }))

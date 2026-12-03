@@ -80,7 +80,7 @@ export function LearnerSelect({
   const activeLearner = open ? learners[activeIndex] : undefined
 
   return (
-    <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+    <div className="relative min-w-0 sm:w-64 sm:flex-none xl:w-56">
       <span id={`${id}-label`} className="sr-only">
         Employee
       </span>
@@ -112,7 +112,7 @@ export function LearnerSelect({
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-20 mt-2 w-full min-w-64 rounded-card border border-muted bg-surface p-1">
+        <div className="absolute left-0 z-20 mt-2 w-full min-w-64 sm:right-0 sm:left-auto rounded-card border border-muted bg-surface p-1">
           <p className="px-2 pt-2 pb-1 font-mono text-xs text-muted">
             {learners.length} employees
           </p>

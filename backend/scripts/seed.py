@@ -19,8 +19,7 @@ def main() -> None:
     SessionLocal = create_session_factory(engine)
 
     with SessionLocal() as session:
-        # reset=True clears old rows first so removed programs do not linger
-        counts = seed_database(session, reset=True)
+        counts = seed_database(session)
 
     print(f"Database cleaned and seeded at {DEFAULT_DB_PATH}")
     for table_name, count in counts.items():

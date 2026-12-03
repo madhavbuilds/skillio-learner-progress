@@ -7,12 +7,9 @@ export function initials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
 
-export function progressStatus(
-  progressPercent: number,
-  lessonsCompleted: number,
-): ProgressStatus {
+export function progressStatus(lessonsCompleted: number, lessonsTotal: number): ProgressStatus {
   if (lessonsCompleted === 0) return 'not-started'
-  if (progressPercent >= 100) return 'completed'
+  if (lessonsCompleted >= lessonsTotal) return 'completed'
   return 'in-progress'
 }
 

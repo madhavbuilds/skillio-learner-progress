@@ -26,7 +26,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
             key={value}
             type="button"
             aria-pressed={active}
-            className={`flex items-center gap-2 rounded-card px-3 py-1 font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-card px-3 py-1 font-medium transition-colors pointer-coarse:py-2 ${
               active ? 'bg-text text-bg' : 'text-muted hover:text-text'
             }`}
             onClick={() => onChange(value)}

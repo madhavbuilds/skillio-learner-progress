@@ -60,7 +60,7 @@ export function LearnerSearch({
   const activeOption = open ? matches[activeIndex] : undefined
 
   return (
-    <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+    <div className="relative min-w-0 sm:flex-1 xl:w-56 xl:flex-none">
       <label htmlFor={inputId} className="sr-only">
         Search learners
       </label>
@@ -85,7 +85,7 @@ export function LearnerSearch({
           placeholder="Search learners"
           disabled={inactive}
           value={query}
-          className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-muted disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent text-base text-text pointer-fine:text-sm outline-none placeholder:text-muted disabled:cursor-not-allowed"
           onChange={(event) => {
             setQuery(event.target.value)
             setActiveIndex(0)
@@ -100,7 +100,7 @@ export function LearnerSearch({
           <button
             type="button"
             aria-label="Clear search"
-            className="rounded-card px-1 font-mono text-xs text-muted hover:text-text"
+            className="rounded-card px-1 font-mono text-xs text-muted hover:text-text pointer-coarse:px-2 pointer-coarse:py-2"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               setQuery('')

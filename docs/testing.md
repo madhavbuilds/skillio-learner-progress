@@ -209,3 +209,28 @@ Fixes applied: control borders and not-started status rules → `muted`; theme t
 - Submission screenshots in the pull request description
 
 Note: Pytest currently emits a Starlette deprecation warning about `httpx` / `TestClient`. It does not fail the suite; revisit if a recommended replacement becomes clear before submission.
+
+### Responsive pass verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npm run build` / `npx oxlint` | Succeeded; 0 lint warnings |
+| Horizontal overflow (iframe probes, all 10 learners) | 0 px at 320×568, 390×844, 667×375, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080 |
+| Chart tooltips | Every bar focused for every learner at those sizes; no tooltip outside the viewport |
+| No-scroll layout | 0 px page and pane overflow at 1024×768, 1280×720, 1440×900, 1920×1080 |
+| Visual | Header rows and picker dropdown checked at 320, 390, and 768 px |
+| Console | No errors |
+| Not verified | Real iOS/Android devices (iOS focus-zoom fix and `pointer-coarse` sizes are untested on hardware) |
+
+### Code quality audit verification (2026-12-03)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest` | 21 passed, 1 warning (Starlette `httpx` deprecation, third-party) |
+| `npm run test` | 11 passed (2 files; new `format.test.ts`) |
+| `npm run build` / `npm run lint` | Succeeded; 0 lint warnings |
+| `scripts/seed.py` | 7 programs, 10 learners, 15 modules, 43 lessons, 21 enrollments, 73 completions |
+| API vs `types.ts` | Every field of `/api/learners` and `/api/learners/{id}/progress` matches the TypeScript types; unknown learner returns 404 |
+| Module order | Modules inserted out of order come back sorted by `position` |
+| Browser | Switching through 4 learners makes one progress request each; name, percent, and counter update together; no console errors |

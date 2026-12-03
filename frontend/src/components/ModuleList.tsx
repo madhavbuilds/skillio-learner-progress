@@ -43,7 +43,7 @@ export function ModuleList({ modules }: ModuleListProps) {
               type="button"
               role="tab"
               aria-selected={filter === option.value}
-              className={`rounded-card px-3 py-1 font-medium transition-colors ${
+              className={`rounded-card px-3 py-1 font-medium transition-colors pointer-coarse:py-2 ${
                 filter === option.value
                   ? 'bg-text text-bg'
                   : 'text-muted hover:text-text'

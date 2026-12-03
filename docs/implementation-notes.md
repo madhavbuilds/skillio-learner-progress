@@ -79,6 +79,14 @@ Useful entries include:
 - **Rule fixes found in review:** the search dropdown used Tailwind's default black `shadow-xl`, which is a colour outside the tokens. It now uses `shadow-text/10`. The overall percent is split across two elements for styling, so the tests now assert the progress bar's `aria-valuenow` (the backend value) instead of matching the text `0%`.
 - **Mobile bug caught in the browser:** the grid column grew to fit the non-wrapping badge and program name, which caused horizontal scrolling at 390 px. Fixed with `grid-cols-[minmax(0,1fr)]`.
 
+### 2026-12-03 — Responsive pass for phones and tablets
+
+- **Header squeezed on phones.** Search, employee picker, and stepper shared one row, so at 320–390 px the search box showed only "S" and the picker collapsed to its avatar. Now, below `xl`, the brand and theme toggle share the top row and the learner controls get a full-width row of their own. On phones the search box has its own row, with the picker and stepper below it. At `xl` and above everything fits on one line.
+- **Orphaned theme toggle on tablets.** At 768 and 1024 px the header wrapped into three rows with the toggle alone on the last one. It is now pinned top-right. The header at 1024 px stays 115 px tall, so the desktop no-scroll layout still fits.
+- **Picker dropdown off-screen.** It was anchored to the right edge of a narrow button. On phones it now opens from the left.
+- **Summary card on narrow screens.** The program name truncated to "FULL-…" because the status badge took the room. The row now wraps, so the badge drops below the name. Below 400 px the stats use two columns, with "Last active" spanning the full width.
+- **Touch.** The search input is 16 px on touch devices, so iOS Safari no longer zooms the page when it is focused. The theme toggle, module filter, and "Clear" button get taller hit areas on coarse pointers (`pointer-coarse:`). Mouse layouts are unchanged.
+
 ### 2026-12-03 — Employee dropdown and code structure
 
 - **Employee dropdown next to the search bar.** The admin can now open a dropdown listing every employee, as well as searching by name. A sidebar roster was tried first and dropped in favour of the dropdown, which keeps the full-width layout.
@@ -107,3 +115,12 @@ Useful entries include:
 - **Graphics:** accent and success fills against `track` meet ≥ 3:1 for progress/chart meaning. Empty `track` vs `bg`/`surface` is below 3:1 and stays decorative; progress also has text / `aria-valuenow`.
 - **Fixes (tokens unchanged):** interactive control borders that used `track` (~1.2:1) now use `muted` (≥ 5.7:1). Theme toggle selected state uses `bg-text text-bg` instead of low-contrast `surface` on `bg`. Status / not-started module rules use `border-muted`. Active list options use an inset `ring-accent` instead of a near-invisible `bg-bg` wash.
 
+
+### 2026-12-03 — Code quality audit and cleanup
+
+- **Removed dead backend code.** `db.get_engine()` was never called, and the `:memory:` branches in `create_db_engine` were never used (all tests use a temporary file). The seed's `reset` flag was always `True`, and `ENROLLMENTS` only repeated the keys of `ENROLLMENT_DATES`.
+- **Removed duplicate ordering.** `get_learner_progress` re-sorted modules that the `Program.modules` relationship already orders by `position`. Checked by inserting modules out of order: they still come back in position order.
+- **Removed CORS middleware.** The frontend uses relative `/api` URLs, and Vite proxies them in both `dev` and `preview`, so requests are same-origin and the middleware never ran. It also allowed credentials and all methods, which the app does not need. If the frontend is ever served from a different origin, CORS needs to come back.
+- **Bug fixed: status badge from rounded percent.** The frontend chose "Completed" when `progress_percent >= 100`. Python rounds 199/200 to 100%, so a learner with one lesson left would show "Completed". The status now compares `lessons_completed` with `lessons_total`. Added `format.test.ts`.
+- **Test hygiene.** Global `fetch` stubs are reset after each test (`vi.unstubAllGlobals()`), and a leftover `user.clear()` from when the search box was pre-filled is gone.
+- **Left as is, on purpose:** the pytest `httpx` deprecation warning comes from Starlette's test client and would need a dependency change; `@types/node` is used by `tsconfig.node.json`; `scripts/init_db.py` is documented in the README.

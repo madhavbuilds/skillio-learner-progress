@@ -12,19 +12,10 @@ class Base(DeclarativeBase):
     pass
 
 
-def _sqlite_url(db_path: Path | str) -> str:
-    path = Path(db_path)
-    return f"sqlite:///{path}"
-
-
-def create_db_engine(db_path: Path | str | None = None) -> Engine:
+def create_db_engine(db_path: Path = DEFAULT_DB_PATH) -> Engine:
     """Create a SQLite engine with foreign-key enforcement enabled."""
-    path = Path(db_path) if db_path is not None else DEFAULT_DB_PATH
-    if path != Path(":memory:") and str(path) != ":memory:":
-        path.parent.mkdir(parents=True, exist_ok=True)
-
-    url = "sqlite:///:memory:" if str(path) == ":memory:" else _sqlite_url(path)
-    engine = create_engine(url, connect_args={"check_same_thread": False})
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
 
     @event.listens_for(engine, "connect")
     def _enable_foreign_keys(dbapi_connection, connection_record) -> None:  # noqa: ARG001
@@ -45,8 +36,3 @@ def init_db(engine: Engine) -> None:
     from app import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
-
-
-def get_engine(db_path: Path | str | None = None) -> Engine:
-    """Return a new engine for the default or provided database path."""
-    return create_db_engine(db_path)

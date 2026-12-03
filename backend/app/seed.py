@@ -314,10 +314,6 @@ ENROLLMENT_DATES: dict[str, dict[str, datetime]] = {
     },
 }
 
-ENROLLMENTS: dict[str, list[str]] = {
-    email: list(dates.keys()) for email, dates in ENROLLMENT_DATES.items()
-}
-
 
 def clear_all_data(session: Session) -> None:
     """Remove all rows in FK-safe order so seed starts from a clean slate."""
@@ -371,14 +367,13 @@ def _create_modules_and_lessons(
     return lessons_in_order
 
 
-def seed_database(session: Session, *, reset: bool = True) -> dict[str, int]:
+def seed_database(session: Session) -> dict[str, int]:
     """Seed fictional tech-program data.
 
-    By default, clears existing rows first so re-running seed never leaves
-    stale programs/learners behind.
+    Clears existing rows first so re-running seed never leaves stale
+    programs or learners behind.
     """
-    if reset:
-        clear_all_data(session)
+    clear_all_data(session)
 
     programs_by_name: dict[str, Program] = {}
     lessons_by_program: dict[str, list[Lesson]] = {}
@@ -401,12 +396,11 @@ def seed_database(session: Session, *, reset: bool = True) -> dict[str, int]:
         session.add(learner)
         session.flush()
 
-        for program_name in ENROLLMENTS[email]:
-            program = programs_by_name[program_name]
+        for program_name, enrolled_at in ENROLLMENT_DATES[email].items():
             enrollment = Enrollment(
                 learner_id=learner.id,
-                program_id=program.id,
-                enrolled_at=ENROLLMENT_DATES[email][program_name],
+                program_id=programs_by_name[program_name].id,
+                enrolled_at=enrolled_at,
             )
             session.add(enrollment)
             session.flush()

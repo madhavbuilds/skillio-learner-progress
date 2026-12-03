@@ -56,7 +56,7 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Current state:** Database schema, seed, and learner progress API implemented
 - **Responsibility:** Serve learner/program data; compute progress metrics; return clear HTTP errors
 - **Structure:**
-  - `app/main.py` — FastAPI entry (`/health` + `/api` routers, CORS for Vite)
+  - `app/main.py` — FastAPI entry (`/health` + `/api` routers)
   - `app/db.py` — SQLite engine, FK pragma, `init_db`
   - `app/deps.py` — request-scoped DB session dependency
   - `app/models.py` — SQLAlchemy models
@@ -114,10 +114,9 @@ Seven fictional **tech** programs (primary card focus: **Full-Stack Web Developm
 
 ## Frontend ↔ backend communication
 
-- The frontend will call the backend over HTTP using JSON.
-- During local development, the Vite app and FastAPI app will run as separate processes (typically different ports).
-- CORS on the backend allows local Vite origins (`http://127.0.0.1:5173`, `http://localhost:5173`).
-- Progress is calculated only on the backend; the frontend renders the returned values.
+- The frontend calls the backend over HTTP using JSON, with relative URLs (`/api/learners`, `/api/learners/{id}/progress`) in `src/api.ts`.
+- The Vite app (port 5173) and FastAPI app (port 8000) run as separate processes. Vite proxies `/api` to the backend (`server.proxy` in `vite.config.ts`, which `vite preview` reuses), so the browser only ever talks to one origin and the backend needs no CORS setup.
+- Progress is calculated only on the backend; the frontend renders the returned values. The only thing the frontend derives is the status badge label (not started / in progress / completed), from the backend's lesson counts.
 
 ## Out of scope for the planned architecture
 

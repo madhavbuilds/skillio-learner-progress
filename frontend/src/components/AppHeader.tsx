@@ -30,8 +30,13 @@ export function AppHeader({
 
   return (
     <header className="border-b border-track">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8 lg:px-12">
-        <div className="flex items-center gap-3">
+      {/*
+        Below xl: brand and theme toggle share the top row, and the learner
+        controls get a full-width row beneath them. From xl up, all three fit
+        on one line.
+      */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8 lg:px-12 xl:flex">
+        <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
             className="grid h-8 w-8 place-items-center rounded-card bg-text font-display text-xl text-bg"
@@ -44,13 +49,16 @@ export function AppHeader({
           </h1>
         </div>
 
-        <div className="order-last flex w-full flex-wrap items-center gap-2 sm:flex-nowrap md:order-none md:ml-auto md:w-auto">
-          <LearnerSearch
-            learners={learners}
-            selectedId={selectedId}
-            disabled={pickerDisabled}
-            onChange={onSelect}
-          />
+        {/* Phones: search on its own row, then picker + stepper. sm+: one row. */}
+        <div className="col-span-2 row-start-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex xl:ml-auto">
+          <div className="col-span-2 min-w-0 sm:contents">
+            <LearnerSearch
+              learners={learners}
+              selectedId={selectedId}
+              disabled={pickerDisabled}
+              onChange={onSelect}
+            />
+          </div>
           <LearnerSelect
             learners={learners}
             selectedId={selectedId}
@@ -65,7 +73,7 @@ export function AppHeader({
           />
         </div>
 
-        <div className="ml-auto md:ml-0">
+        <div className="col-start-2 row-start-1 justify-self-end">
           <ThemeToggle theme={theme} onChange={onThemeChange} />
         </div>
       </div>
