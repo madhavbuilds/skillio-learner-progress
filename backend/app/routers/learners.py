@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -13,15 +15,16 @@ from app.services.progress import (
 )
 
 router = APIRouter(prefix="/learners", tags=["learners"])
+DbSession = Annotated[Session, Depends(get_db)]
 
 
 @router.get("", response_model=list[LearnerSummary])
-def get_learners(db: Session = Depends(get_db)) -> list[LearnerSummary]:
+def get_learners(db: DbSession) -> list[LearnerSummary]:
     return list_learners(db)
 
 
 @router.get("/{learner_id}/progress", response_model=LearnerProgress)
-def get_progress(learner_id: int, db: Session = Depends(get_db)) -> LearnerProgress:
+def get_progress(learner_id: int, db: DbSession) -> LearnerProgress:
     try:
         return get_learner_progress(db, learner_id)
     except LearnerNotFoundError as exc:

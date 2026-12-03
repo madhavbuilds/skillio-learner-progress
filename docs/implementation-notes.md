@@ -25,3 +25,30 @@ Useful entries include:
 - **Frontend styling:** Tailwind CSS v4 via `@tailwindcss/vite`. Assessment colour tokens are defined as CSS custom properties and exposed through `@theme inline` so components can use utilities like `bg-bg` / `text-muted` without hard-coded hex values. Theme *toggle UI* is not built yet; tokens and a `.dark` class are prepared.
 - **Scaffold-only scope:** Only a `/health` endpoint and a placeholder frontend page exist. No schema, seed data, progress calculation, or progress card UI.
 - **AI / tooling note:** Initial `uv init` created a `src/skillio_backend` package layout that was removed in favour of the flatter FastAPI-style `app/` layout above.
+
+### 2026-12-03 — Database schema and seed data
+
+- **ORM:** SQLAlchemy 2.x declarative models; no migration framework (Alembic) for this small assessment — `Base.metadata.create_all` keeps init repeatable.
+- **Enrollment-centric completions:** `lesson_completions` reference `enrollment_id` (not `learner_id` directly) so progress is scoped to a learner's enrollment in a program and multi-program enrollments stay possible.
+- **Cross-program safety:** SQLite cannot express “lesson.module.program_id == enrollment.program_id” as a simple FK. Enforcement lives in `app.services.completions.record_lesson_completion`, used by the seed path and covered by tests.
+- **Idempotent seed:** Natural keys (`Program.name`, `Learner.email`, module/lesson titles within parents, unique enrollment/completion pairs) so re-running `scripts/seed.py` does not duplicate rows.
+- **DB location:** Development SQLite file at `backend/data/skillio.db` (gitignored). Tests use a per-test temporary file via Pytest `tmp_path`.
+
+### 2026-12-03 — Expanded seed data
+
+- Replaced earlier non-tech programs with **7 tech programs** and **10 learners**.
+- Primary program for the progress card is **Full-Stack Web Development**.
+- Seed now **clears all rows** (FK-safe delete order) before inserting, so removed programs/learners never linger in `skillio.db`.
+
+### 2026-12-03 — Learner progress API
+
+- Added `GET /api/learners` and `GET /api/learners/{id}/progress` with backend-only calculations.
+- Multi-program learners: progress is scoped to the **earliest enrollment** (`enrolled_at`, then `id`) so the card still shows a single program without a `program_id` query param.
+- A module counts as completed only when every lesson in that module is completed; weekly activity buckets by ISO week Monday.
+- CORS allows local Vite origins (`localhost` / `127.0.0.1:5173`) for the upcoming frontend milestone.
+
+### 2026-12-03 — Code cleanup
+
+- Removed unused `get_session` helper; DB access goes through `deps.get_db`.
+- Progress service no longer mutates ORM relationship collections when counting lessons.
+- API tests use shared helpers and avoid brittle hardcoded IDs; duplicate health coverage removed.

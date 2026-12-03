@@ -16,11 +16,11 @@ from app.schemas import (
 
 
 class LearnerNotFoundError(Exception):
-    pass
+    """Raised when a learner id does not exist."""
 
 
 class LearnerHasNoEnrollmentsError(Exception):
-    pass
+    """Raised when a learner exists but has no program enrollments."""
 
 
 def _iso_week_monday(value: datetime) -> date:
@@ -50,10 +50,16 @@ def _weekly_activity(completions: list[LessonCompletion]) -> list[WeeklyActivity
     buckets: dict[date, int] = defaultdict(int)
     for completion in completions:
         buckets[_iso_week_monday(completion.completed_at)] += 1
+
     return [
         WeeklyActivity(week_start=week_start, lessons_completed=count)
         for week_start, count in sorted(buckets.items())
     ]
+
+
+def list_learners(session: Session) -> list[LearnerSummary]:
+    learners = session.scalars(select(Learner).order_by(Learner.name, Learner.id)).all()
+    return [LearnerSummary.model_validate(learner) for learner in learners]
 
 
 def get_learner_progress(session: Session, learner_id: int) -> LearnerProgress:
@@ -80,38 +86,24 @@ def get_learner_progress(session: Session, learner_id: int) -> LearnerProgress:
 
     program = enrollment.program
     modules = sorted(program.modules, key=lambda module: module.position)
-    for module in modules:
-        module.lessons.sort(key=lambda lesson: lesson.position)
-
-    lessons = [lesson for module in modules for lesson in module.lessons]
-    lessons_total = len(lessons)
-    modules_total = len(modules)
+    lessons_total = sum(len(module.lessons) for module in modules)
 
     completions = list(enrollment.completions)
     completed_lesson_ids = {completion.lesson_id for completion in completions}
     lessons_completed = len(completed_lesson_ids)
 
-    last_activity_at = (
-        max(completion.completed_at for completion in completions)
-        if completions
-        else None
-    )
-
     return LearnerProgress(
-        learner=LearnerSummary(id=learner.id, name=learner.name),
-        program=ProgramSummary(id=program.id, name=program.name),
+        learner=LearnerSummary.model_validate(learner),
+        program=ProgramSummary.model_validate(program),
         lessons_completed=lessons_completed,
         lessons_total=lessons_total,
         progress_percent=_progress_percent(lessons_completed, lessons_total),
         modules_completed=_count_completed_modules(modules, completed_lesson_ids),
-        modules_total=modules_total,
-        last_activity_at=last_activity_at,
+        modules_total=len(modules),
+        last_activity_at=(
+            max(completion.completed_at for completion in completions)
+            if completions
+            else None
+        ),
         weekly_activity=_weekly_activity(completions),
     )
-
-
-def list_learners(session: Session) -> list[LearnerSummary]:
-    learners = session.scalars(
-        select(Learner).order_by(Learner.name, Learner.id)
-    ).all()
-    return [LearnerSummary(id=learner.id, name=learner.name) for learner in learners]

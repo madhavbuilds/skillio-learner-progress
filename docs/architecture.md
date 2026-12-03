@@ -1,6 +1,6 @@
-# Architecture (Provisional)
+# Architecture
 
-This document describes the **planned** structure for the Skillio Learner Progress Card. Nothing below should be read as already implemented unless the implementation plan and README say otherwise.
+This document describes the Skillio Learner Progress Card architecture. Sections marked **planned** are not implemented yet.
 
 ## Overview
 
@@ -16,12 +16,16 @@ This document describes the **planned** structure for the Skillio Learner Progre
 
 The frontend is a React single-page app. The backend is a FastAPI service that owns data access and progress calculations. SQLite stores fictional learners, program structure, and completion events.
 
-## Repository layout (planned)
+## Repository layout
 
 ```text
 /
 ├── frontend/          # React + TypeScript + Vite + Tailwind
 ├── backend/           # FastAPI + SQLite + Pytest
+│   ├── app/           # Application package (models, db, seed, services)
+│   ├── scripts/       # init_db.py, seed.py
+│   ├── data/          # Local SQLite file (gitignored)
+│   └── tests/
 ├── docs/              # Requirements, plan, architecture, notes, testing
 ├── AGENTS.md          # Project rules for AI-assisted development
 └── README.md          # Setup and run instructions
@@ -43,49 +47,69 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 
 ## Backend
 
-- **Tooling:** Python 3.12, FastAPI, Pytest; SQLite planned
-- **Current state:** Scaffold only — FastAPI app with `GET /health`
-- **Responsibility (planned):** Persist and serve learner/program data; compute progress metrics; return clear HTTP errors
+- **Tooling:** Python 3.12, FastAPI, SQLAlchemy, SQLite, Pytest
+- **Current state:** Database schema, seed, and learner progress API implemented
+- **Responsibility:** Serve learner/program data; compute progress metrics; return clear HTTP errors
 - **Structure:**
-  - `app/main.py` — FastAPI application entry (exists; health only)
-  - `app/db.py` — planned database connection helpers
-  - `app/models.py` / schema definitions — planned
-  - `app/schemas.py` — planned response models
-  - `app/routers/` — planned HTTP endpoints
-  - `app/services/` — planned progress calculation logic
-  - `scripts/seed.py` — planned create/seed script
-  - `tests/` — health smoke test exists; feature tests planned
+  - `app/main.py` — FastAPI entry (`/health` + `/api` routers, CORS for Vite)
+  - `app/db.py` — SQLite engine, FK pragma, `init_db`
+  - `app/deps.py` — request-scoped DB session dependency
+  - `app/models.py` — SQLAlchemy models
+  - `app/schemas.py` — Pydantic API response models
+  - `app/routers/learners.py` — learner list and progress endpoints
+  - `app/seed.py` — deterministic seed logic
+  - `app/services/completions.py` — completion validation
+  - `app/services/progress.py` — progress calculations
+  - `scripts/init_db.py` / `scripts/seed.py` — local CLI entry points
+  - `tests/` — health, database/seed, and API tests
 
 ### API surface
 
 Implemented now:
 
 - `GET /health` — returns `{"status": "ok"}`
+- `GET /api/learners` — `[{ "id", "name" }, ...]` sorted by name
+- `GET /api/learners/{learner_id}/progress` — learner, program, lesson/module progress, weekly activity, last activity; `404` if learner missing
 
-Planned (not implemented yet):
+**Multi-enrollment rule:** progress uses the learner’s earliest enrollment by `enrolled_at` (then `id`). Progress percent, module completion, weekly buckets, and last activity are computed only for that enrollment’s program.
 
-- List learners (enough for the admin switcher)
-- Get one learner's progress (name, program, overall percentage, modules completed/total, weekly lesson completions, last activity)
+## Database
 
-Progress fields will be derived on the backend from completed lessons and program structure.
+- **Engine:** SQLite at `backend/data/skillio.db` (gitignored)
+- **ORM:** SQLAlchemy 2.x
+- **Foreign keys:** Enabled via `PRAGMA foreign_keys=ON` on connect
+- **Init:** `Base.metadata.create_all` (no migration framework)
 
-## Database (planned)
+### Schema
 
-SQLite file stored under the backend project (exact path TBD). Planned entities:
+| Table | Purpose | Key constraints |
+| --- | --- | --- |
+| `programs` | Learning program | `id` PK; `name` required; `description` optional |
+| `learners` | People shown on the card | `id` PK; `name` required; `email` required + unique |
+| `modules` | Ordered groups in a program | FK → `programs`; `position` for order |
+| `lessons` | Ordered units in a module | FK → `modules`; `position` for order |
+| `enrollments` | Learner enrolled in a program | FK → `learners`, `programs`; unique `(learner_id, program_id)` |
+| `lesson_completions` | Completed lesson for an enrollment | FK → `enrollments`, `lessons`; unique `(enrollment_id, lesson_id)` |
 
-- **Learner** — identity shown on the card
-- **Program** — learning program the learners are enrolled in
-- **Module** — ordered grouping within a program
-- **Lesson** — content units within a module (exercises may be modelled later if needed)
-- **LessonCompletion** — learner + lesson + completion date
+### Relationships
 
-Relationships and constraints will enforce referential integrity. Seed data will include at least five learners at different stages.
+```text
+Program 1──* Module 1──* Lesson
+Learner 1──* Enrollment *──1 Program
+Enrollment 1──* LessonCompletion *──1 Lesson
+```
+
+A completion is valid only when the lesson's module belongs to the same program as the enrollment. That rule is enforced in `record_lesson_completion` (not expressible as a plain SQLite FK).
+
+### Seed data
+
+Seven fictional **tech** programs (primary card focus: **Full-Stack Web Development**), plus related modules/lessons. Ten learners with deterministic enrollments and mixed completion patterns (not started, partial, substantial, complete, varied/skip, multi-program). Seed clears existing rows before inserting so re-runs stay clean.
 
 ## Frontend ↔ backend communication
 
 - The frontend will call the backend over HTTP using JSON.
 - During local development, the Vite app and FastAPI app will run as separate processes (typically different ports).
-- CORS will be configured on the backend to allow the local frontend origin, or the frontend Vite proxy will forward `/api` requests to the backend. The exact approach will be chosen during implementation and recorded in `implementation-notes.md`.
+- CORS on the backend allows local Vite origins (`http://127.0.0.1:5173`, `http://localhost:5173`).
 - Progress is calculated only on the backend; the frontend renders the returned values.
 
 ## Out of scope for the planned architecture

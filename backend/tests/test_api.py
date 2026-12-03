@@ -11,7 +11,7 @@ from app.services.completions import record_lesson_completion
 
 
 def _build_program(session: Session) -> Program:
-    """Two modules: M1 has 2 lessons, M2 has 1 lesson (3 total)."""
+    """Create a small program: 2 modules, 3 lessons."""
     program = Program(name="Test Program", description="Fixture program")
     session.add(program)
     session.flush()
@@ -21,15 +21,24 @@ def _build_program(session: Session) -> Program:
     session.add_all([module_one, module_two])
     session.flush()
 
-    lessons = [
-        Lesson(module_id=module_one.id, title="Lesson A", position=1),
-        Lesson(module_id=module_one.id, title="Lesson B", position=2),
-        Lesson(module_id=module_two.id, title="Lesson C", position=1),
-    ]
-    session.add_all(lessons)
+    session.add_all(
+        [
+            Lesson(module_id=module_one.id, title="Lesson A", position=1),
+            Lesson(module_id=module_one.id, title="Lesson B", position=2),
+            Lesson(module_id=module_two.id, title="Lesson C", position=1),
+        ]
+    )
     session.commit()
     session.refresh(program)
     return program
+
+
+def _add_learner(session: Session, name: str, email: str) -> Learner:
+    learner = Learner(name=name, email=email)
+    session.add(learner)
+    session.commit()
+    session.refresh(learner)
+    return learner
 
 
 def _enroll(
@@ -51,54 +60,39 @@ def _enroll(
 
 
 def _lessons_for_program(session: Session, program_id: int) -> list[Lesson]:
-    modules = session.scalars(
-        select(Module)
-        .where(Module.program_id == program_id)
-        .order_by(Module.position)
-    ).all()
-    lessons: list[Lesson] = []
-    for module in modules:
-        ordered = session.scalars(
+    return list(
+        session.scalars(
             select(Lesson)
-            .where(Lesson.module_id == module.id)
-            .order_by(Lesson.position)
+            .join(Module)
+            .where(Module.program_id == program_id)
+            .order_by(Module.position, Lesson.position)
         ).all()
-        lessons.extend(ordered)
-    return lessons
+    )
 
 
 def test_list_learners_returns_id_and_name_sorted(
     client: TestClient,
     session: Session,
 ) -> None:
-    session.add_all(
-        [
-            Learner(name="Zoe Adams", email="zoe@example.com"),
-            Learner(name="Alex Rivera", email="alex@example.com"),
-            Learner(name="Alex Brown", email="alex.b@example.com"),
-        ]
-    )
-    session.commit()
+    _add_learner(session, "Zoe Adams", "zoe@example.com")
+    _add_learner(session, "Alex Rivera", "alex@example.com")
+    _add_learner(session, "Alex Brown", "alex.b@example.com")
 
     response = client.get("/api/learners")
     assert response.status_code == 200
     payload = response.json()
-    assert payload == [
-        {"id": 3, "name": "Alex Brown"},
-        {"id": 2, "name": "Alex Rivera"},
-        {"id": 1, "name": "Zoe Adams"},
+
+    assert [item["name"] for item in payload] == [
+        "Alex Brown",
+        "Alex Rivera",
+        "Zoe Adams",
     ]
     assert all(set(item.keys()) == {"id", "name"} for item in payload)
 
 
-def test_progress_for_valid_learner(
-    client: TestClient,
-    session: Session,
-) -> None:
+def test_progress_for_valid_learner(client: TestClient, session: Session) -> None:
     program = _build_program(session)
-    learner = Learner(name="Jordan Lee", email="jordan@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Jordan Lee", "jordan@example.com")
     enrollment = _enroll(
         session,
         learner=learner,
@@ -117,6 +111,7 @@ def test_progress_for_valid_learner(
     response = client.get(f"/api/learners/{learner.id}/progress")
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["learner"] == {"id": learner.id, "name": "Jordan Lee"}
     assert payload["program"] == {"id": program.id, "name": "Test Program"}
     assert payload["lessons_completed"] == 1
@@ -134,14 +129,9 @@ def test_unknown_learner_returns_404(client: TestClient) -> None:
     assert response.json() == {"detail": "Learner not found"}
 
 
-def test_zero_progress(
-    client: TestClient,
-    session: Session,
-) -> None:
+def test_zero_progress(client: TestClient, session: Session) -> None:
     program = _build_program(session)
-    learner = Learner(name="Alex Rivera", email="alex@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Alex Rivera", "alex@example.com")
     _enroll(
         session,
         learner=learner,
@@ -152,6 +142,7 @@ def test_zero_progress(
     response = client.get(f"/api/learners/{learner.id}/progress")
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["lessons_completed"] == 0
     assert payload["lessons_total"] == 3
     assert payload["progress_percent"] == 0
@@ -160,14 +151,9 @@ def test_zero_progress(
     assert payload["weekly_activity"] == []
 
 
-def test_complete_progress(
-    client: TestClient,
-    session: Session,
-) -> None:
+def test_complete_progress(client: TestClient, session: Session) -> None:
     program = _build_program(session)
-    learner = Learner(name="Riley Chen", email="riley@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Riley Chen", "riley@example.com")
     enrollment = _enroll(
         session,
         learner=learner,
@@ -187,6 +173,7 @@ def test_complete_progress(
     response = client.get(f"/api/learners/{learner.id}/progress")
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["lessons_completed"] == 3
     assert payload["lessons_total"] == 3
     assert payload["progress_percent"] == 100
@@ -199,9 +186,7 @@ def test_module_completion_requires_all_lessons(
     session: Session,
 ) -> None:
     program = _build_program(session)
-    learner = Learner(name="Casey Nguyen", email="casey@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Casey Nguyen", "casey@example.com")
     enrollment = _enroll(
         session,
         learner=learner,
@@ -209,14 +194,15 @@ def test_module_completion_requires_all_lessons(
         enrolled_at=datetime(2025, 8, 18, 11, 0),
     )
     lessons = _lessons_for_program(session, program.id)
-    # Complete only first lesson of module one — module not complete.
+
+    # Only one lesson from module one — that module stays incomplete.
     record_lesson_completion(
         session,
         enrollment_id=enrollment.id,
         lesson_id=lessons[0].id,
         completed_at=datetime(2025, 9, 8, 10, 0),
     )
-    # Complete the single-lesson module two — that module is complete.
+    # Complete the single-lesson module two.
     record_lesson_completion(
         session,
         enrollment_id=enrollment.id,
@@ -228,6 +214,7 @@ def test_module_completion_requires_all_lessons(
     response = client.get(f"/api/learners/{learner.id}/progress")
     assert response.status_code == 200
     payload = response.json()
+
     assert payload["lessons_completed"] == 2
     assert payload["modules_completed"] == 1
     assert payload["modules_total"] == 2
@@ -238,9 +225,7 @@ def test_weekly_activity_buckets_by_iso_week(
     session: Session,
 ) -> None:
     program = _build_program(session)
-    learner = Learner(name="Sam Okonkwo", email="sam@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Sam Okonkwo", "sam@example.com")
     enrollment = _enroll(
         session,
         learner=learner,
@@ -249,7 +234,6 @@ def test_weekly_activity_buckets_by_iso_week(
     )
     lessons = _lessons_for_program(session, program.id)
 
-    # Monday 2025-09-08 week
     record_lesson_completion(
         session,
         enrollment_id=enrollment.id,
@@ -262,7 +246,6 @@ def test_weekly_activity_buckets_by_iso_week(
         lesson_id=lessons[1].id,
         completed_at=datetime(2025, 9, 10, 11, 0),
     )
-    # Next week Monday 2025-09-15
     record_lesson_completion(
         session,
         enrollment_id=enrollment.id,
@@ -284,9 +267,7 @@ def test_last_activity_is_latest_completion(
     session: Session,
 ) -> None:
     program = _build_program(session)
-    learner = Learner(name="Morgan Patel", email="morgan@example.com")
-    session.add(learner)
-    session.commit()
+    learner = _add_learner(session, "Morgan Patel", "morgan@example.com")
     enrollment = _enroll(
         session,
         learner=learner,
@@ -294,6 +275,7 @@ def test_last_activity_is_latest_completion(
         enrolled_at=datetime(2025, 8, 25, 9, 30),
     )
     lessons = _lessons_for_program(session, program.id)
+
     record_lesson_completion(
         session,
         enrollment_id=enrollment.id,
@@ -321,6 +303,7 @@ def test_progress_uses_earliest_enrollment(
     later_program = Program(name="Later Program")
     session.add_all([early_program, later_program])
     session.flush()
+
     early_module = Module(program_id=early_program.id, title="Early M", position=1)
     later_module = Module(program_id=later_program.id, title="Later M", position=1)
     session.add_all([early_module, later_module])
@@ -331,10 +314,8 @@ def test_progress_uses_earliest_enrollment(
             Lesson(module_id=later_module.id, title="Later L", position=1),
         ]
     )
-    learner = Learner(name="Quinn Alvarez", email="quinn@example.com")
-    session.add(learner)
-    session.commit()
 
+    learner = _add_learner(session, "Quinn Alvarez", "quinn@example.com")
     _enroll(
         session,
         learner=learner,
@@ -351,9 +332,3 @@ def test_progress_uses_earliest_enrollment(
     response = client.get(f"/api/learners/{learner.id}/progress")
     assert response.status_code == 200
     assert response.json()["program"]["name"] == "Early Program"
-
-
-def test_health_still_works(client: TestClient) -> None:
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}

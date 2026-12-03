@@ -12,20 +12,20 @@ Practical milestone plan for the Skillio Learner Progress Card take-home. Checkb
 
 ## Milestone 2: Database schema and seed data
 
-- [ ] Design SQLite schema for learners, program, modules, lessons, and lesson completions
-- [ ] Implement database models / tables and constraints
-- [ ] Create seed script with at least 5 learners at different stages (not started, finished, in between)
-- [ ] Document one- or two-command create/seed flow in README
-- [ ] Verify seed data loads correctly
+- [x] Design SQLite schema for learners, program, modules, lessons, and lesson completions
+- [x] Implement database models / tables and constraints
+- [x] Create seed script with at least 5 learners at different stages (not started, finished, in between)
+- [x] Document one- or two-command create/seed flow in README
+- [x] Verify seed data loads correctly
 
 ## Milestone 3: Backend API and progress calculations
 
-- [ ] Implement list-learners endpoint
-- [ ] Implement learner progress endpoint
-- [ ] Calculate progress on the backend (overall percentage, modules completed, weekly lesson completions, last activity)
-- [ ] Return sensible errors for missing learners and other failure cases
-- [ ] Add backend tests for progress calculation and error handling
-- [ ] Verify API responses manually
+- [x] Implement list-learners endpoint
+- [x] Implement learner progress endpoint
+- [x] Calculate progress on the backend (overall percentage, modules completed, weekly lesson completions, last activity)
+- [x] Return sensible errors for missing learners and other failure cases
+- [x] Add backend tests for progress calculation and error handling
+- [x] Verify API responses manually
 
 ## Milestone 4: Frontend learner progress card
 

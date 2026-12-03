@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
@@ -49,14 +48,5 @@ def init_db(engine: Engine) -> None:
 
 
 def get_engine(db_path: Path | str | None = None) -> Engine:
+    """Return a new engine for the default or provided database path."""
     return create_db_engine(db_path)
-
-
-def get_session(engine: Engine | None = None) -> Generator[Session, None, None]:
-    active_engine = engine or get_engine()
-    SessionLocal = create_session_factory(active_engine)
-    session = SessionLocal()
-    try:
-        yield session
-    finally:
-        session.close()
