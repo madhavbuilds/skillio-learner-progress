@@ -70,11 +70,23 @@ def _weekly_activity(completions: list[LessonCompletion]) -> list[WeeklyActivity
     buckets: dict[date, int] = defaultdict(int)
     for completion in completions:
         buckets[_iso_week_monday(completion.completed_at)] += 1
+    if not buckets:
+        return []
 
-    return [
-        WeeklyActivity(week_start=week_start, lessons_completed=count)
-        for week_start, count in sorted(buckets.items())
-    ]
+    # Include quiet weeks between the first and last activity so the chart
+    # shows gaps honestly instead of placing distant weeks side by side.
+    weeks: list[WeeklyActivity] = []
+    week_start = min(buckets)
+    last_week = max(buckets)
+    while week_start <= last_week:
+        weeks.append(
+            WeeklyActivity(
+                week_start=week_start,
+                lessons_completed=buckets.get(week_start, 0),
+            )
+        )
+        week_start += timedelta(weeks=1)
+    return weeks
 
 
 def list_learners(session: Session) -> list[LearnerSummary]:
