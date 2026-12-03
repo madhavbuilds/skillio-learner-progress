@@ -68,6 +68,20 @@ After both servers are up:
 
 ---
 
+## Screenshots
+
+Casey Nguyen at 50% progress (same learner in both themes):
+
+### Light theme
+
+![Learner progress card in light theme](docs/screenshots/learner-progress-light.png)
+
+### Dark theme
+
+![Learner progress card in dark theme](docs/screenshots/learner-progress-dark.png)
+
+---
+
 ## Tests
 
 ```bash
@@ -197,7 +211,7 @@ Frontend colours use the assessment tokens as CSS variables in `frontend/src/ind
 
 ## Still to submit
 
-- Pull request description and light/dark screenshots
+- Pull request description (embed or link these screenshots in the PR write-up)
 
 ---
 
