@@ -35,7 +35,7 @@ export function ModuleList({ modules }: ModuleListProps) {
         <div
           role="tablist"
           aria-label="Filter modules"
-          className="flex gap-1 rounded-card border border-track p-1 text-xs"
+          className="flex gap-1 rounded-card border border-muted p-1 text-xs"
         >
           {FILTERS.map((option) => (
             <button
@@ -77,7 +77,7 @@ function ModuleRow({ module }: { module: ModuleProgress }) {
   return (
     <li
       className={`border-t-2 pt-4 ${
-        module.completed ? 'border-success' : started ? 'border-accent' : 'border-track'
+        module.completed ? 'border-success' : started ? 'border-accent' : 'border-muted'
       }`}
     >
       <div className="flex items-start justify-between gap-2">

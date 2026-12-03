@@ -26,7 +26,7 @@ export function LearnerOption({
       role="option"
       aria-selected={selected}
       className={`flex items-center gap-3 rounded-card px-2 py-2 text-sm text-text ${
-        active ? 'bg-bg' : ''
+        active ? 'ring-2 ring-inset ring-accent' : ''
       }`}
       onMouseDown={(event) => event.preventDefault()}
       onMouseEnter={onHover}

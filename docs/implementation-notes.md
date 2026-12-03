@@ -95,3 +95,15 @@ Useful entries include:
 - **Strict token audit against the brief:** removed the derived `--color-accent-soft` tint, all shadows, and `opacity` used as colour (tooltip text, disabled controls). Changed the skeleton shimmer to blend only `track` and `surface`. Every colour in the UI is now one of the seven tokens used directly.
 - **Card radius restored:** the learner panel is a card again (`rounded-card`, 12 px, inset in the full-screen layout), so the brief's "card uses a single 12 px radius" is met literally. The rest of the page stays full-bleed.
 
+### 2026-12-03 — README finalized for reviewers
+
+- Rewrote Quick start around setup → seed → run → test, with prerequisites, proxy note, and a short click-through (Alex / Casey / Riley).
+- Progress payload example now includes `modules[]`. Status table dropped “UI not done”; only PR write-up / screenshots remain open.
+
+### 2026-12-03 — WCAG AA contrast audit (component pairings)
+
+- Measured relative luminance contrast for real component pairings in both themes using the PDF token hex values (not assumed from the table alone).
+- **Text:** main, muted, accent, and success on `bg` / `surface` all meet AA (≥ 4.5:1). Inverted `bg` on `text` / `accent` (logo, active filters, avatars, tooltips) also pass.
+- **Graphics:** accent and success fills against `track` meet ≥ 3:1 for progress/chart meaning. Empty `track` vs `bg`/`surface` is below 3:1 and stays decorative; progress also has text / `aria-valuenow`.
+- **Fixes (tokens unchanged):** interactive control borders that used `track` (~1.2:1) now use `muted` (≥ 5.7:1). Theme toggle selected state uses `bg-text text-bg` instead of low-contrast `surface` on `bg`. Status / not-started module rules use `border-muted`. Active list options use an inset `ring-accent` instead of a near-invisible `bg-bg` wash.
+

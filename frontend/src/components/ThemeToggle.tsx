@@ -17,7 +17,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
     <div
       role="group"
       aria-label="Color theme"
-      className="flex gap-1 rounded-card border border-track p-1 text-xs"
+      className="flex gap-1 rounded-card border border-muted p-1 text-xs"
     >
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const active = theme === value
@@ -27,7 +27,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
             type="button"
             aria-pressed={active}
             className={`flex items-center gap-2 rounded-card px-3 py-1 font-medium transition-colors ${
-              active ? 'bg-surface text-text' : 'text-muted hover:text-text'
+              active ? 'bg-text text-bg' : 'text-muted hover:text-text'
             }`}
             onClick={() => onChange(value)}
           >

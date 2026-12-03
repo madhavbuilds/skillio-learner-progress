@@ -99,7 +99,7 @@ export function LearnerSelect({
         onClick={() => (open ? closeList(true) : openList())}
         onKeyDown={onButtonKeyDown}
         className={`flex h-11 w-full items-center gap-3 rounded-card border bg-surface px-2 text-left transition-colors disabled:text-muted ${
-          open ? 'border-accent' : 'border-track hover:border-muted'
+          open ? 'border-accent' : 'border-muted'
         }`}
       >
         {selected ? <LearnerAvatar name={selected.name} highlighted /> : null}
@@ -112,7 +112,7 @@ export function LearnerSelect({
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-20 mt-2 w-full min-w-64 rounded-card border border-track bg-surface p-1">
+        <div className="absolute right-0 z-20 mt-2 w-full min-w-64 rounded-card border border-muted bg-surface p-1">
           <p className="px-2 pt-2 pb-1 font-mono text-xs text-muted">
             {learners.length} employees
           </p>

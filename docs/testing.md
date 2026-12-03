@@ -169,9 +169,43 @@ cd backend && uv run pytest
 | Theme fade | Background mid-transition grey, then dark; helper class removed after 300 ms |
 | Console | No errors |
 
+### WCAG AA contrast audit (2026-12-03)
+
+Measured WCAG relative-luminance ratios for actual component pairings (PDF token hex values; light and dark). PDF tokens were not changed.
+
+| Pairing | Light | Dark | Need | Result |
+| --- | ---: | ---: | ---: | --- |
+| text / bg | 16.88 | 16.15 | 4.5 | PASS |
+| text / surface | 15.75 | 14.62 | 4.5 | PASS |
+| muted / bg | 6.13 | 7.89 | 4.5 | PASS |
+| muted / surface | 5.72 | 7.14 | 4.5 | PASS |
+| accent / bg | 6.16 | 7.41 | 4.5 | PASS |
+| accent / surface | 5.75 | 6.71 | 4.5 | PASS |
+| success / bg | 5.00 | 8.32 | 4.5 | PASS |
+| success / surface | 4.66 | 7.54 | 4.5 | PASS |
+| bg / text (inverted controls) | 16.88 | 16.15 | 4.5 | PASS |
+| bg / accent (avatar / highlight) | 6.16 | 7.41 | 4.5 | PASS |
+| text / track (default avatar chip) | 13.49 | 11.44 | 4.5 | PASS |
+| accent fill / track | 4.92 | 5.25 | 3.0 | PASS |
+| success fill / track | 3.99 | 5.90 | 3.0 | PASS |
+| focus accent / bg | 6.16 | 7.41 | 3.0 | PASS |
+| focus accent / surface | 5.75 | 6.71 | 3.0 | PASS |
+| muted border / bg (controls after fix) | 6.13 | 7.89 | 3.0 | PASS |
+| muted border / surface | 5.72 | 7.14 | 3.0 | PASS |
+| track / bg (empty bars, separators) | 1.25 | 1.41 | 3.0 | N/A decorative* |
+| track / surface | 1.17 | 1.28 | 3.0 | N/A decorative* |
+
+\*Empty progress tracks, chart baselines, and non-interactive separators stay on `track`. Progress and module state are also available as text / `aria-valuenow` / labels.
+
+Fixes applied: control borders and not-started status rules → `muted`; theme toggle selected → `bg-text text-bg`; list active option → inset `ring-accent`.
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | 10 passed |
+| `npm run build` | Succeeded |
+
 ### Not covered yet
 
-- Formal automated contrast audit beyond using the PDF tokens
 - Submission screenshots in the pull request description
 
 Note: Pytest currently emits a Starlette deprecation warning about `httpx` / `TestClient`. It does not fail the suite; revisit if a recommended replacement becomes clear before submission.
