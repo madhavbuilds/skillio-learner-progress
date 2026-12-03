@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 /* Assessment design tokens as CSS custom properties */
 :root {
@@ -40,6 +44,9 @@
   --color-accent-soft: var(--color-accent-soft);
   --color-success-soft: var(--color-success-soft);
   --radius-card: 12px;
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
 
 body {
@@ -47,12 +54,9 @@ body {
   min-height: 100vh;
   background-color: var(--color-bg);
   color: var(--color-text);
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
@@ -72,8 +76,38 @@ button:disabled,
   cursor: not-allowed;
 }
 
+/* Fill grows from the left when a learner's card appears. */
 .progress-fill {
-  transition: width 400ms ease;
+  transform-origin: left center;
+  animation: fill-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bar-rise {
+  transform-origin: bottom center;
+  animation: rise-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade-in {
+  animation: fade-in 320ms ease-out both;
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .skeleton {
@@ -98,8 +132,9 @@ button:disabled,
 
 @media (prefers-reduced-motion: reduce) {
   .progress-fill,
+  .bar-rise,
+  .fade-in,
   .skeleton {
-    transition: none;
     animation: none;
   }
 

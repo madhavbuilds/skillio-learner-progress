@@ -6,6 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
+import { initials } from '../format'
 import type { LearnerSummary } from '../types'
 
 type LearnerSearchProps = {
@@ -78,13 +79,13 @@ export function LearnerSearch({
   }
 
   return (
-    <div className="relative w-full max-w-lg">
+    <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
       <label htmlFor={listId + '-input'} className="sr-only">
         Search learners
       </label>
       <div
-        className={`flex items-center gap-3 border-b pb-2 transition-colors ${
-          open ? 'border-accent' : 'border-track'
+        className={`flex h-11 items-center gap-3 rounded-card border bg-surface px-3 transition-colors ${
+          open ? 'border-accent' : 'border-track hover:border-muted'
         } ${disabled ? 'opacity-60' : ''}`}
       >
         <SearchIcon />
@@ -105,7 +106,7 @@ export function LearnerSearch({
           placeholder="Search learners by name"
           disabled={disabled || learners.length === 0}
           value={query}
-          className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-muted disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-muted disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
           onChange={(event) => {
             setQuery(event.target.value)
             setOpen(true)
@@ -119,7 +120,7 @@ export function LearnerSearch({
         {query ? (
           <button
             type="button"
-            className="cursor-pointer text-xs text-muted hover:text-text"
+            className="cursor-pointer rounded-card px-1 font-mono text-xs text-muted hover:text-text"
             aria-label="Clear search"
             disabled={disabled}
             onMouseDown={(event) => event.preventDefault()}
@@ -139,10 +140,10 @@ export function LearnerSearch({
           id={listId}
           role="listbox"
           aria-label="Learners"
-          className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-card bg-surface py-1 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.35)] ring-1 ring-track"
+          className="absolute z-20 mt-2 max-h-72 w-full overflow-auto rounded-card border border-track bg-surface p-1 shadow-lg shadow-text/10"
         >
           {matches.length === 0 ? (
-            <li className="px-3 py-2.5 text-sm text-muted">
+            <li className="px-3 py-2 text-sm text-muted">
               No learners match “{query.trim()}”.
             </li>
           ) : (
@@ -156,16 +157,24 @@ export function LearnerSearch({
                     id={`${listId}-option-${learner.id}`}
                     role="option"
                     aria-selected={selectedLearner}
-                    className={`flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left text-sm ${
-                      active ? 'bg-bg text-accent' : 'text-text hover:bg-bg'
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-card px-2 py-2 text-left text-sm ${
+                      active ? 'bg-bg text-text' : 'text-text'
                     }`}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => selectLearner(learner)}
                   >
-                    <span className="font-medium">{learner.name}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-card font-mono text-xs ${
+                        selectedLearner ? 'bg-accent text-bg' : 'bg-track text-muted'
+                      }`}
+                    >
+                      {initials(learner.name)}
+                    </span>
+                    <span className="flex-1 font-medium">{learner.name}</span>
                     {selectedLearner ? (
-                      <span className="text-xs text-muted">Selected</span>
+                      <span className="font-mono text-xs text-muted">Viewing</span>
                     ) : null}
                   </button>
                 </li>

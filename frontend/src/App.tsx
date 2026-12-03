@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { fetchLearnerProgress, fetchLearners } from './api'
+import { padNumber } from './format'
 import { LearnerSearch } from './components/LearnerSearch'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
 import { ModuleList } from './components/ModuleList'
@@ -76,71 +77,154 @@ export default function App() {
 
   const showSkeleton =
     (loadingList || loadingProgress) && !listError && !progressError
+  const selectedIndex = learners.findIndex((learner) => learner.id === selectedId)
+  const navDisabled = loadingList || listError !== null || selectedIndex < 0
+
+  function step(offset: number) {
+    const next = learners[selectedIndex + offset]
+    if (next) setSelectedId(next.id)
+  }
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="flex min-h-dvh flex-col bg-bg text-text lg:h-dvh">
       <a
         href="#learner-progress"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-card focus:bg-surface focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-card focus:bg-surface focus:px-3 focus:py-2"
       >
         Skip to learner progress
       </a>
 
-      <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium tracking-[0.14em] text-muted uppercase">
-              Skillio
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-              Learner progress
-            </h1>
+      <header className="border-b border-track">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8 lg:px-12">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 place-items-center rounded-card bg-text font-display text-xl text-bg"
+            >
+              S
+            </span>
+            <span className="font-display text-2xl leading-none">Skillio</span>
+            <h1 className="sr-only font-mono text-xs text-muted sm:not-sr-only">/ learner progress</h1>
           </div>
-          <ThemeToggle theme={theme} onChange={setTheme} />
-        </header>
 
-        <div className="mt-8">
-          <LearnerSearch
-            learners={learners}
-            selectedId={selectedId}
-            disabled={loadingList || listError !== null}
-            onChange={setSelectedId}
-          />
-        </div>
-
-        <main id="learner-progress" className="mt-8">
-          {listError ? (
-            <StatusMessage>
-              {listError} Check that the API is running, then refresh the page.
-            </StatusMessage>
-          ) : null}
-          {!loadingList && !listError && learners.length === 0 ? (
-            <StatusMessage>No learners are available yet.</StatusMessage>
-          ) : null}
-          {progressError ? <StatusMessage>{progressError}</StatusMessage> : null}
-          {showSkeleton ? (
-            <LoadingSkeleton
-              label={loadingList ? 'Loading learners…' : 'Loading progress…'}
+          <div className="order-last flex w-full items-center gap-2 md:order-none md:ml-auto md:w-auto">
+            <LearnerSearch
+              learners={learners}
+              selectedId={selectedId}
+              disabled={loadingList || listError !== null}
+              onChange={setSelectedId}
             />
-          ) : null}
-          {progress && !progressError && !loadingProgress ? (
-            <article className="rounded-card bg-surface px-5 py-6 md:px-8 md:py-8">
-              <ProgressSummary progress={progress} />
-              <div className="mt-10 grid gap-10 border-t border-track pt-8 xl:grid-cols-2 xl:gap-12">
-                <WeeklyChart weeks={progress.weekly_activity} />
-                <ModuleList modules={progress.modules} />
-              </div>
-            </article>
-          ) : null}
-        </main>
-      </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <StepButton
+                label="Previous learner"
+                disabled={navDisabled || selectedIndex === 0}
+                onClick={() => step(-1)}
+              >
+                <path d="M10 3.5 5.5 8l4.5 4.5" />
+              </StepButton>
+              <p aria-live="polite" className="w-16 text-center font-mono text-xs text-muted">
+                {selectedIndex >= 0 ? (
+                  <>
+                    <span className="sr-only">
+                      Learner {selectedIndex + 1} of {learners.length}
+                    </span>
+                    <span aria-hidden="true">
+                      <span className="text-text">{padNumber(selectedIndex + 1)}</span> /{' '}
+                      {padNumber(learners.length)}
+                    </span>
+                  </>
+                ) : (
+                  <span aria-hidden="true">– / –</span>
+                )}
+              </p>
+              <StepButton
+                label="Next learner"
+                disabled={navDisabled || selectedIndex === learners.length - 1}
+                onClick={() => step(1)}
+              >
+                <path d="m6 3.5 4.5 4.5L6 12.5" />
+              </StepButton>
+            </div>
+          </div>
+
+          <div className="ml-auto md:ml-0">
+            <ThemeToggle theme={theme} onChange={setTheme} />
+          </div>
+        </div>
+      </header>
+
+      <main id="learner-progress" className="flex flex-1 flex-col lg:min-h-0">
+        {listError ? (
+          <StatusMessage>
+            {listError} Check that the API is running, then refresh the page.
+          </StatusMessage>
+        ) : null}
+        {!loadingList && !listError && learners.length === 0 ? (
+          <StatusMessage>No learners are available yet.</StatusMessage>
+        ) : null}
+        {progressError ? <StatusMessage>{progressError}</StatusMessage> : null}
+        {showSkeleton ? (
+          <LoadingSkeleton label={loadingList ? 'Loading learners…' : 'Loading progress…'} />
+        ) : null}
+        {progress && !progressError && !loadingProgress ? (
+          <article
+            key={progress.learner.id}
+            className="fade-in grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+          >
+            <ProgressSummary progress={progress} />
+            <div className="flex flex-col gap-10 p-6 md:p-8 lg:min-h-0 lg:overflow-y-auto lg:p-8 xl:p-12">
+              <WeeklyChart weeks={progress.weekly_activity} />
+              <ModuleList modules={progress.modules} />
+            </div>
+          </article>
+        ) : null}
+      </main>
     </div>
+  )
+}
+
+function StepButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid h-11 w-11 place-items-center rounded-card border border-track bg-surface text-text transition-colors hover:border-muted disabled:text-muted disabled:opacity-60 disabled:hover:border-track"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {children}
+      </svg>
+    </button>
   )
 }
 
 function StatusMessage({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="border-l-2 border-accent pl-4 text-sm text-muted">
+    <p
+      role="status"
+      className="m-6 rounded-card border border-track bg-surface px-6 py-4 text-sm text-muted md:m-8 lg:mx-12"
+    >
       {children}
     </p>
   )

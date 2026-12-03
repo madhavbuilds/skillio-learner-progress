@@ -59,3 +59,23 @@ Useful entries include:
 - Removed unused `get_session` helper; DB access goes through `deps.get_db`.
 - Progress service no longer mutates ORM relationship collections when counting lessons.
 - API tests use shared helpers and avoid brittle hardcoded IDs; duplicate health coverage removed.
+
+### 2026-12-03 — Visual redesign of the progress card
+
+- **Typography carries the design** instead of extra colour: Instrument Serif for display (name, percentage, section titles), Geist for UI text, Geist Mono for labels and numerals. Fonts are self-hosted through `@fontsource` packages, so there are no external font requests. Colours are still only the assessment tokens.
+- **Segmented overall bar:** the overall progress bar is split into one segment per module, sized by lesson count and filled from the API's module percent. It is still a single `progressbar` announcing the backend's overall percent. Completed modules fill with `--color-success`.
+- **Modules as a syllabus:** numbered rows with one pip per lesson instead of a bar per module.
+- **Weekly chart:** rebuilt as HTML bars with direct value labels, so text does not scale with an SVG `viewBox`.
+- **Quiet weeks (backend):** `weekly_activity` now includes zero-count weeks between the first and last activity. Before this, weeks such as Sep 8 and Sep 29 were drawn next to each other, which hid the gap. The fill happens in `services/progress.py` so the browser still does not calculate progress data.
+- **Previous / next learner buttons** next to the search, for an admin reviewing learners one after another.
+- **Contrast check caught a problem:** success text on a 14% success tint measured 3.89:1 in the light theme, below AA. Status badges are outlined on the surface instead (4.66:1 light, 7.54:1 dark).
+- **Test fallout:** module titles now also appear as labels under the segmented bar, so `getByText('Frontend Basics')` matched twice. Tests now query within the `Modules` region.
+
+### 2026-12-03 — Full-screen, no-scroll layout
+
+- **The card box is gone.** The progress view now fills the viewport as a split screen: the learner summary on the left as a full-height `--color-surface` panel (the brief's "card background" token), and the weekly chart and modules on the right on `--color-bg`. Trade-off: the brief describes a "card" with a 12 px radius. A full-bleed panel has no corners, so the 12 px radius now applies to controls, badges, and bars only.
+- **No page scroll on desktop.** At `lg` and above the page is `100dvh` tall. The chart takes whatever height is left, and each pane can scroll internally as a fallback for very short windows. Measured with same-origin iframes: no page or pane overflow at 1024×700, 1280×720, 1366×768, 1440×900, and 1470×745, for the empty, five-week, and two-module learners. Below `lg` the panes stack and the page scrolls normally, because a phone cannot fit everything.
+- **Distinctive pieces:** the overall percentage is set in a serif that scales with the viewport (`clamp` on width and height) with an italic muted `%`. A `‹ 03 / 10 ›` stepper sits in the top bar. Modules are side-by-side numbered columns whose top rule shows their state.
+- **Rule fixes found in review:** the search dropdown used Tailwind's default black `shadow-xl`, which is a colour outside the tokens. It now uses `shadow-text/10`. The overall percent is split across two elements for styling, so the tests now assert the progress bar's `aria-valuenow` (the backend value) instead of matching the text `0%`.
+- **Mobile bug caught in the browser:** the grid column grew to fit the non-wrapping badge and program name, which caused horizontal scrolling at 390 px. Fixed with `grid-cols-[minmax(0,1fr)]`.
+

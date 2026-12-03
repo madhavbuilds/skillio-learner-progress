@@ -36,13 +36,15 @@ The frontend is a React single-page app. The backend is a FastAPI service that o
 - **Tooling:** Vite, React, TypeScript, Tailwind CSS v4, Vitest, React Testing Library
 - **Current state:** Learner progress admin view. Fetches `/api/learners` and `/api/learners/{id}/progress` through the Vite dev proxy. Theme toggle sets the `dark` class so the PDF tokens switch.
 - **Responsibility:** Present the learner progress card, searchable learner switching, chart, and loading / empty / error states
+- **Layout:** Full-viewport split screen on desktop (learner summary panel on the left, chart and modules on the right, no page scroll at `lg`+). The panes stack on smaller screens.
 - **Styling:** Assessment design tokens as CSS custom properties, mapped into Tailwind via `@theme inline`. The theme toggle adds or removes `dark` on the document element.
 - **Data:** Fetched from the backend. Overall percent, module completion, and weekly counts are not recalculated in the browser.
 - **Structure:**
   - `src/main.tsx` — app entry
   - `src/App.tsx` — page shell and data loading
   - `src/api.ts` / `src/types.ts` — API client and response types
-  - `src/components/` — search combobox, summary, chart, module list, theme toggle, loading skeleton
+  - `src/components/` — search combobox, summary, segmented progress bar, status badge, chart, module list, theme toggle, loading skeleton
+- **Fonts:** Instrument Serif, Geist, and Geist Mono, self-hosted via `@fontsource` packages
 
 ## Backend
 
@@ -69,6 +71,8 @@ Implemented now:
 - `GET /health` — returns `{"status": "ok"}`
 - `GET /api/learners` — `[{ "id", "name" }, ...]` sorted by name
 - `GET /api/learners/{learner_id}/progress` — learner, program, lesson/module totals, per-module progress, weekly activity, last activity; `404` if learner missing
+
+**Weekly activity:** one entry per ISO week (Monday start) from the first to the last completion, including weeks with zero lessons.
 
 **Multi-enrollment rule:** progress uses the learner’s earliest enrollment by `enrolled_at` (then `id`). Progress percent, module completion, weekly buckets, and last activity are computed only for that enrollment’s program.
 

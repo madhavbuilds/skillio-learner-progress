@@ -268,6 +268,43 @@ def test_weekly_activity_buckets_by_iso_week(
     ]
 
 
+def test_weekly_activity_includes_quiet_weeks_between_activity(
+    client: TestClient,
+    session: Session,
+) -> None:
+    program = _build_program(session)
+    learner = _add_learner(session, "Casey Nguyen", "casey@example.com")
+    enrollment = _enroll(
+        session,
+        learner=learner,
+        program=program,
+        enrolled_at=datetime(2025, 9, 1, 8, 30),
+    )
+    lessons = _lessons_for_program(session, program.id)
+
+    record_lesson_completion(
+        session,
+        enrollment_id=enrollment.id,
+        lesson_id=lessons[0].id,
+        completed_at=datetime(2025, 9, 9, 10, 0),
+    )
+    record_lesson_completion(
+        session,
+        enrollment_id=enrollment.id,
+        lesson_id=lessons[1].id,
+        completed_at=datetime(2025, 9, 30, 11, 0),
+    )
+    session.commit()
+
+    response = client.get(f"/api/learners/{learner.id}/progress")
+    assert response.json()["weekly_activity"] == [
+        {"week_start": "2025-09-08", "lessons_completed": 1},
+        {"week_start": "2025-09-15", "lessons_completed": 0},
+        {"week_start": "2025-09-22", "lessons_completed": 0},
+        {"week_start": "2025-09-29", "lessons_completed": 1},
+    ]
+
+
 def test_last_activity_is_latest_completion(
     client: TestClient,
     session: Session,
