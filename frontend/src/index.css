@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Assessment design tokens as CSS custom properties */
+:root {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #f6f7f9;
+  --color-text: #1a1d23;
+  --color-muted: #5b6270;
+  --color-accent: #2457d6;
+  --color-track: #e3e6eb;
+  --color-success: #1e7f4f;
+  --radius-card: 12px;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-bg: #121418;
+  --color-surface: #1b1e24;
+  --color-text: #eef0f3;
+  --color-muted: #a3aab6;
+  --color-accent: #7aa2ff;
+  --color-track: #2c313a;
+  --color-success: #4cc38a;
+}
+
+/* Expose tokens to Tailwind utility classes (bg-bg, text-muted, etc.) */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-muted);
+  --color-accent: var(--color-accent);
+  --color-track: var(--color-track);
+  --color-success: var(--color-success);
+  --radius-card: var(--radius-card);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
